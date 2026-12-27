@@ -85,12 +85,13 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 
   <button type="button" class="btn" id="install" hidden>Install App</button>
 
-  <button type="button" class="btn" id="iosAdd" hidden>Add To Home Screen</button>
+  <button type="button" class="btn" id="iosAdd" hidden>Open Command Center</button>
   <ol class="steps" id="ios" hidden>
-    <li><span>Tap <button type="button" class="lk" data-act="share">Share</button>. On a wide screen it is under the <button type="button" class="lk" data-act="guide">&#8801; menu button</button> at the left of the address.</span></li>
+    <li><span>Tap <button type="button" class="lk" data-act="open">Open Command Center</button> and sign in. The board opens in Safari.</span></li>
+    <li><span>On the board, tap the <button type="button" class="lk" data-act="guide">&#8801; menu button</button> at the left of the address, then <button type="button" class="lk" data-act="guide">Share</button>.</span></li>
     <li><span>Tap <button type="button" class="lk" data-act="guide">Add to Home Screen</button>, keep <button type="button" class="lk" data-act="guide">Open as Web App</button> on, then tap <button type="button" class="lk" data-act="guide">Add</button>.</span></li>
-    <li><span>Open <button type="button" class="lk" data-act="open">Command Center</button> from your Home Screen.</span></li>
   </ol>
+  <p class="note" id="iosNote" hidden>Add the icon from the board itself, not from this page, so the app opens full screen. Already added one from this page? Press and hold it, delete it, then add it again from the board.</p>
   <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
 
   <ol class="steps" id="android" hidden>
@@ -110,9 +111,9 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   <p class="note">Sign in once with your G3AC Google account. Partners sign in with their approved email.</p>
 </main>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gT"><div class="gbox">
-  <h2 id="gT">Add Command Center To Your Home Screen</h2>
+  <h2 id="gT">On The Board, Add It To Your Home Screen</h2>
   <div class="gs"><p>1. Tap the <b>&#8801;</b> button at the left of Safari's address bar. If you see a <b>Share</b> button at the bottom of Safari instead, tap that.</p>
-    <div class="pic" aria-hidden="true"><span class="rnd"></span><span class="pill"><span class="ring">&#8801;</span><span>ag3ac.github.io</span></span><span class="rnd"></span></div></div>
+    <div class="pic" aria-hidden="true"><span class="rnd"></span><span class="pill"><span class="ring">&#8801;</span><span>script.google.com</span></span><span class="rnd"></span></div></div>
   <div class="gs"><p>2. Tap <b>Share</b>.</p>
     <div class="menu" aria-hidden="true"><div>Reload</div><div class="hi">Share <span>&#8679;</span></div><div>Add Bookmark</div></div></div>
   <div class="gs"><p>3. Scroll down the list and tap <b>Add to Home Screen</b>.</p>
@@ -180,7 +181,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
     if (navigator.share) { try { navigator.share({ title: "Command Center", url: url }).then(showGuide, showGuide); return; } catch(e) {} }
     showGuide();
   }
-  if (isIOS && isSafari) { $("iosAdd").hidden = false; $("iosAdd").onclick = showGuide; }
+  if (isIOS && isSafari) { $("iosAdd").hidden = false; $("iosNote").hidden = false; $("open").hidden = true; $("iosAdd").onclick = function(){ location.href = URLS[who]; }; }
   document.addEventListener("click", function(e){
     var b = e.target.closest(".lk"); if (!b) return;
     var a = b.getAttribute("data-act");
