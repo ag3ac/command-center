@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G3M</title>
+<meta name="description" content="Install the G3M app.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1610">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="G3M">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#0b1610;--panel:#101713;--line:#203029;--ink:#e8efe9;--muted:#93a39a;--green:#5fb87a;--deep:#1f7a3a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.card{width:min(420px,100%);display:grid;gap:16px;text-align:center}
+.icon{width:96px;height:96px;margin:0 auto;border-radius:22px;border:1px solid var(--deep);box-shadow:0 0 40px rgba(95,184,122,.18)}
+h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.01em}
+.sub{margin:-8px 0 0;color:var(--muted);font-size:14px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--green);color:#07120B;font:inherit;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn2{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+.steps{margin:0;padding:16px;list-style:none;display:grid;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4;counter-increment:s}
+.steps li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+.steps b{color:var(--green);font-weight:600}
+.gl{display:inline-block;vertical-align:-3px;width:17px;height:17px}
+.note{color:var(--muted);font-size:12.5px}
+.splash{display:none}
+html.launch .card>*{display:none}
+html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:block}
+.spin{width:22px;height:22px;margin:4px auto 0;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+[hidden]{display:none!important}
+</style>
+<script>
+/* opened from the Home Screen: go straight to the board */
+(function(){
+  var standalone = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (standalone) document.documentElement.className = "launch";
+})();
+</script>
+</head>
+<body>
+<main class="card">
+  <img class="icon" src="icons/icon-192.png" alt="">
+  <h1>G3M</h1>
+  <p class="sub">G3AC Project Management</p>
+
+  <div class="splash"><div class="spin" aria-hidden="true"></div><p class="note" id="launchMsg">Opening G3M</p><button type="button" class="btn2" id="retry" hidden>Try Again</button></div>
+
+
+  <button type="button" class="btn" id="install" hidden>Install App</button>
+
+  <ol class="steps" id="ios" hidden>
+    <li><span>Tap the Share button <svg class="gl" viewBox="0 0 24 24" fill="none" stroke="#5fb87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> in Safari.</span></li>
+    <li><span>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</span></li>
+    <li><span>Open <b>G3M</b> from your Home Screen.</span></li>
+  </ol>
+  <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
+
+  <ol class="steps" id="android" hidden>
+    <li><span>Tap <svg class="gl" viewBox="0 0 24 24" fill="#5fb87a"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> at the top right of Chrome.</span></li>
+    <li><span>Tap <b>Install App</b> or <b>Add to Home Screen</b>.</span></li>
+    <li><span>Open <b>G3M</b> from your apps.</span></li>
+  </ol>
+
+  <ol class="steps" id="desktop" hidden>
+    <li><span>In Chrome or Edge, click the install icon at the right of the address bar.</span></li>
+    <li><span>Or scan this page's address with your phone camera to install it on your phone.</span></li>
+  </ol>
+
+  <p class="note" id="done" hidden>Installed. Open <b>G3M</b> from your Home Screen or apps.</p>
+
+  <a class="btn2" id="open" href="#">Open In Browser Instead</a>
+  <a class="btn2" id="apk" href="https://drive.google.com/file/d/1so8RqbyfN1c4k8wlmQ1ispt15134GP5T/view" hidden>Android App File (G3AC Staff)</a>
+  <p class="note">Sign in once with your work email and the code G3M emails you.</p>
+</main>
+<script>
+(function(){
+  var G3M = "https://script.google.com/macros/s/AKfycbwGUlHcIcqu_QUjgHgnDuwLL0rNWqXTPzJBM_hCNeZl8-fBsjg2wXfLHZNgOrE8sQWy/exec";
+  var $ = function(id){ return document.getElementById(id); };
+  $("open").href = G3M;
+
+  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch(e) {} }
+
+  /* launched from the Home Screen */
+  if (document.documentElement.className === "launch") {
+    var go = function(){
+      if (navigator.onLine === false) { $("launchMsg").textContent = "No Connection. Connect And Try Again."; $("retry").hidden = false; return; }
+      location.replace(G3M);
+    };
+    $("retry").onclick = function(){ $("retry").hidden = true; $("launchMsg").textContent = "Opening G3M"; go(); };
+    setTimeout(go, 350);
+    return;
+  }
+
+  /* install page */
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isSafari = isIOS && !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
+  var isAndroid = /Android/.test(ua);
+  var prompt = null;
+  if (isIOS) { if (isSafari) $("ios").hidden = false; else $("iosOther").hidden = false; }
+  else if (isAndroid) { $("android").hidden = false; $("apk").hidden = false; }
+  else $("desktop").hidden = false;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); prompt = e;
+    $("install").hidden = false; $("android").hidden = true; $("desktop").hidden = true;
+  });
+  $("install").onclick = function(){
+    if (!prompt) return;
+    prompt.prompt();
+    prompt.userChoice.then(function(){ prompt = null; $("install").hidden = true; });
+  };
+  window.addEventListener("appinstalled", function(){ $("install").hidden = true; $("android").hidden = true; $("desktop").hidden = true; $("done").hidden = false; });
+})();
+</script>
+</body>
+</html>
