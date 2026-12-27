@@ -28,7 +28,28 @@ h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.01em}
 .steps{margin:0;padding:16px;list-style:none;display:grid;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;counter-reset:s}
 .steps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4;counter-increment:s}
 .steps li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
-.steps b{color:var(--green);font-weight:600}
+.steps b{color:var(--ink);font-weight:600}
+.lk{display:inline;padding:1px 2px;margin:0;border:0;border-bottom:1.5px solid var(--green);background:none;color:var(--green);font:inherit;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:rgba(95,184,122,.25)}
+.lk:active{opacity:.6}
+#guide{position:fixed;inset:0;z-index:50;background:rgba(3,6,4,.86);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+#guide .gbox{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px;text-align:left}
+#guide h2{margin:0;font-size:18px;font-weight:600}
+#guide .gs{display:grid;gap:8px}
+#guide .gs p{margin:0;font-size:14.5px;line-height:1.4}
+#guide .gs p b{color:var(--green)}
+#guide .pic{background:#1b1d1c;border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px;color:#e8e8e8;font-size:13px}
+#guide .pill{flex:1;display:flex;align-items:center;gap:10px;background:#000;border-radius:999px;padding:8px 12px}
+#guide .ring{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 3px var(--green);animation:pulse 1.2s ease-in-out infinite}
+#guide .rnd{width:30px;height:30px;border-radius:50%;background:#2c2f2d;flex:none}
+#guide .menu{background:#1b1d1c;border-radius:12px;overflow:hidden;font-size:14px;color:#e8e8e8}
+#guide .menu div{padding:10px 12px;border-top:1px solid #2c2f2d;display:flex;justify-content:space-between;align-items:center}
+#guide .menu div:first-child{border-top:0}
+#guide .menu .hi{box-shadow:inset 0 0 0 2px var(--green);border-radius:10px;color:#fff;font-weight:600}
+#guide .tg{width:38px;height:22px;border-radius:999px;background:#34c759;position:relative}
+#guide .tg:after{content:"";position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+@media (max-height:760px){#guide{place-items:start center}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(95,184,122,.35)}}
+@media (prefers-reduced-motion:reduce){#guide .ring{animation:none}}
 .gl{display:inline-block;vertical-align:-3px;width:17px;height:17px}
 .who{display:flex;justify-content:center;gap:8px;font-size:13px;color:var(--muted)}
 .who button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;cursor:pointer}
@@ -64,17 +85,18 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 
   <button type="button" class="btn" id="install" hidden>Install App</button>
 
+  <button type="button" class="btn" id="iosAdd" hidden>Add To Home Screen</button>
   <ol class="steps" id="ios" hidden>
-    <li><span>Tap the Share button <svg class="gl" viewBox="0 0 24 24" fill="none" stroke="#5fb87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> in Safari. No Share button showing? Tap the menu button <b>&#8943;</b> or <b>&#8801;</b> beside the address first, then <b>Share</b>.</span></li>
-    <li><span>Tap <b>Add to Home Screen</b> (scroll down if needed), keep <b>Open as Web App</b> on, then tap <b>Add</b>.</span></li>
-    <li><span>Open <b>Command Center</b> from your Home Screen.</span></li>
+    <li><span>Tap <button type="button" class="lk" data-act="share">Share</button>. On a wide screen it is under the <button type="button" class="lk" data-act="guide">&#8801; menu button</button> at the left of the address.</span></li>
+    <li><span>Tap <button type="button" class="lk" data-act="guide">Add to Home Screen</button>, keep <button type="button" class="lk" data-act="guide">Open as Web App</button> on, then tap <button type="button" class="lk" data-act="guide">Add</button>.</span></li>
+    <li><span>Open <button type="button" class="lk" data-act="open">Command Center</button> from your Home Screen.</span></li>
   </ol>
   <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
 
   <ol class="steps" id="android" hidden>
     <li><span>Tap <svg class="gl" viewBox="0 0 24 24" fill="#5fb87a"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg> at the top right of Chrome.</span></li>
-    <li><span>Tap <b>Install App</b> or <b>Add to Home Screen</b>.</span></li>
-    <li><span>Open <b>Command Center</b> from your apps.</span></li>
+    <li><span>Tap <button type="button" class="lk" data-act="install">Install App</button> or <button type="button" class="lk" data-act="install">Add to Home Screen</button>.</span></li>
+    <li><span>Open <button type="button" class="lk" data-act="open">Command Center</button> from your apps.</span></li>
   </ol>
 
   <ol class="steps" id="desktop" hidden>
@@ -87,6 +109,18 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   <a class="btn2" id="open" href="#">Open In Browser Instead</a>
   <p class="note">Sign in once with your G3AC Google account. Partners sign in with their approved email.</p>
 </main>
+<div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gT"><div class="gbox">
+  <h2 id="gT">Add Command Center To Your Home Screen</h2>
+  <div class="gs"><p>1. Tap the <b>&#8801;</b> button at the left of Safari's address bar. If you see a <b>Share</b> button at the bottom of Safari instead, tap that.</p>
+    <div class="pic" aria-hidden="true"><span class="rnd"></span><span class="pill"><span class="ring">&#8801;</span><span>ag3ac.github.io</span></span><span class="rnd"></span></div></div>
+  <div class="gs"><p>2. Tap <b>Share</b>.</p>
+    <div class="menu" aria-hidden="true"><div>Reload</div><div class="hi">Share <span>&#8679;</span></div><div>Add Bookmark</div></div></div>
+  <div class="gs"><p>3. Scroll down the list and tap <b>Add to Home Screen</b>.</p>
+    <div class="menu" aria-hidden="true"><div>Copy</div><div>Add to Reading List</div><div class="hi">Add to Home Screen <span>&#8853;</span></div></div></div>
+  <div class="gs"><p>4. Keep <b>Open as Web App</b> on, then tap <b>Add</b> at the top right.</p>
+    <div class="menu" aria-hidden="true"><div>Command Center <span style="color:var(--green);font-weight:600">Add</span></div><div class="hi">Open as Web App <span class="tg"></span></div></div></div>
+  <button type="button" class="btn" id="gOk">Got It</button>
+</div></div>
 <script>
 (function(){
   var ID = "AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L";
@@ -137,6 +171,24 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
     prompt.userChoice.then(function(){ prompt = null; $("install").hidden = true; });
   };
   window.addEventListener("appinstalled", function(){ $("install").hidden = true; $("android").hidden = true; $("desktop").hidden = true; $("done").hidden = false; });
+  /* tappable step words */
+  function showGuide(){ if (isIOS) { $("guide").hidden = false; $("gOk").focus(); } else if (prompt) $("install").onclick(); else $("guide").hidden = false; }
+  $("gOk").onclick = function(){ $("guide").hidden = true; };
+  $("guide").addEventListener("click", function(e){ if (e.target.id === "guide") $("guide").hidden = true; });
+  function share(){
+    var url = location.href.split("#")[0].split("?")[0];
+    if (navigator.share) { try { navigator.share({ title: "Command Center", url: url }).then(showGuide, showGuide); return; } catch(e) {} }
+    showGuide();
+  }
+  if (isIOS && isSafari) { $("iosAdd").hidden = false; $("iosAdd").onclick = showGuide; }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest(".lk"); if (!b) return;
+    var a = b.getAttribute("data-act");
+    if (a === "share") share();
+    else if (a === "open") location.href = URLS[who];
+    else if (a === "install") { if (prompt) $("install").onclick(); else showGuide(); }
+    else showGuide();
+  });
 })();
 </script>
 </body>
