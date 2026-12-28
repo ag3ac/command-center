@@ -138,6 +138,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   </ol>
   <p class="note" id="iosUpd" hidden>Already have the green <b>Command Center</b> icon from this page? It updates itself. Nothing to do.</p>
   <button type="button" class="oldlk" id="oldLk" hidden>Icon shows a page picture or a letter instead?</button>
+  <p class="note" id="iosNote" hidden>Opening the board, iOS shows a thin bar with the address at the top. That is normal for now.</p>
   <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
 
   <ol class="steps" id="android" hidden>
@@ -206,7 +207,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   if (document.documentElement.className === "launch") {
     var go = function(){
       if (navigator.onLine === false) { $("launchMsg").textContent = "No Connection. Connect And Try Again."; $("retry").hidden = false; return; }
-      location.replace("app/");   /* 2026-12-28 switch: icons open the full screen app */
+      location.replace(URLS[who]);
     };
     $("retry").onclick = function(){ $("retry").hidden = true; $("launchMsg").textContent = "Opening The Live Board"; go(); };
     setTimeout(go, 350);
@@ -279,7 +280,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
     if (navigator.share) { try { navigator.share({ title: "Command Center", url: url }).then(showGuide, showGuide); return; } catch(e) {} }
     showGuide();
   }
-  if (isIOS && isSafari) { $("iosAdd").hidden = false; $("iosAdd").onclick = showGuide; }
+  if (isIOS && isSafari) { $("iosAdd").hidden = false; $("iosNote").hidden = false; $("iosAdd").onclick = showGuide; }
   document.addEventListener("click", function(e){
     var b = e.target.closest(".lk"); if (!b) return;
     var a = b.getAttribute("data-act");

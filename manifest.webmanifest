@@ -3,7 +3,7 @@
   "name": "Command Center",
   "short_name": "Command Center",
   "description": "G3AC Command Center: live portfolio board, globe and Atlas.",
-  "start_url": "./app/",
+  "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="../manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
 <style>
@@ -109,7 +109,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   /* 2026-12-28 updates come through the icon: when the app comes back to the front after 30 min or more,
      it checks whether this page has a newer version and reloads if so; after 12 h away it always reloads,
      so the board is fresh too. The sign in is kept, so a reload needs nothing from the person. */
-  var BUILD = "app-2026-12-28e", hiddenAt = 0;
+  var BUILD = "app-2026-12-28d", hiddenAt = 0;
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) { hiddenAt = Date.now(); return; }
     var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
