@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Command Center Test</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070b09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CC Test">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+:root{--bg:#070b09;--panel:#101713;--line:#203029;--ink:#e8efe9;--muted:#93a39a;--green:#5fb87a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+.card{width:min(380px,100%);margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px}
+h1{margin:0;font-size:20px;color:var(--green);font-weight:600}
+p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b110e;color:var(--ink);width:100%}
+button{font:inherit;font-size:15px;font-weight:600;padding:12px;border-radius:12px;border:0;background:var(--green);color:#07120b;cursor:pointer}
+button.alt{background:transparent;color:var(--green);border:1px solid var(--line);font-weight:500}
+#err{color:#e5847a;font-size:13px;min-height:1em}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+header b{color:var(--green);font-size:18px;font-weight:600}
+header span{color:var(--muted);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile i{display:block;font-style:normal;color:var(--muted);font-size:12px}
+.tile b{display:block;font-size:24px;margin-top:4px}
+.list{margin-top:12px;display:grid;gap:6px}
+.row{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+.row span{color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section class="card" id="s1">
+  <h1>Command Center</h1>
+  <p>Test of the full screen app. Enter your approved work email and we will email you a sign in code.</p>
+  <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com">
+  <button id="send">Email Me A Code</button>
+  <div id="err"></div>
+</section>
+<section class="card" id="s2" hidden>
+  <h1>Enter Your Code</h1>
+  <p id="sentTo">Check your email for a 6 digit code.</p>
+  <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+  <button id="ok">Sign In</button>
+  <button class="alt" id="back">Use A Different Email</button>
+  <div id="err2"></div>
+</section>
+<main id="s3" hidden>
+  <header><b>Command Center</b><span id="stamp">Loading live data</span></header>
+  <div class="tiles" id="tiles"></div>
+  <div class="list" id="list"></div>
+</main>
+<script>
+/* 2026-12-28 proof for the full screen app: this page lives on ag3ac.github.io and asks the Command Center
+   web app for data with the existing email code sign in (f=code, f=verify, f=json). It holds no data itself. */
+(function(){
+  var API = "https://script.google.com/macros/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec";
+  var $ = function(id){ return document.getElementById(id); };
+  function call(q){ return fetch(API + "?" + q, { redirect: "follow" }).then(function(r){ return r.json(); }); }
+  function show(n){ ["s1","s2","s3"].forEach(function(id){ $(id).hidden = id !== n; }); }
+  var tok = ""; try { tok = localStorage.getItem("cc-t") || ""; } catch(e) {}
+  var email = "";
+  $("send").onclick = function(){
+    email = $("em").value.trim().toLowerCase(); $("err").textContent = "";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $("err").textContent = "Enter a full email address."; return; }
+    $("send").disabled = true; $("send").textContent = "Sending";
+    call("f=code&e=" + encodeURIComponent(email)).then(function(r){
+      $("send").disabled = false; $("send").textContent = "Email Me A Code";
+      if (r && r.sent) { $("sentTo").textContent = "If " + email + " is approved, a 6 digit code is on its way."; show("s2"); $("code").focus(); }
+      else $("err").textContent = r && r.why === "many" ? "Too many codes asked for. Try again in an hour." : "Could not send a code. Try again.";
+    }).catch(function(){ $("send").disabled = false; $("send").textContent = "Email Me A Code"; $("err").textContent = "No connection to the board. Try again."; });
+  };
+  $("back").onclick = function(){ show("s1"); };
+  $("ok").onclick = function(){
+    var c = $("code").value.replace(/\D/g, ""); $("err2").textContent = "";
+    call("f=verify&e=" + encodeURIComponent(email) + "&c=" + c).then(function(r){
+      if (r && r.t) { tok = r.t; try { localStorage.setItem("cc-t", tok); } catch(e) {} load(); }
+      else $("err2").textContent = r && r.why === "wrong" ? "That code is not right. " + (r.left || 0) + " tries left." : r && r.why === "tries" ? "Too many tries. Ask for a new code." : "That code has expired. Ask for a new code.";
+    }).catch(function(){ $("err2").textContent = "No connection to the board. Try again."; });
+  };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function load(tries){
+    show("s3"); tries = tries || 0;
+    call("f=json&t=" + encodeURIComponent(tok)).then(function(d){
+      if (d && d.locked) { try { localStorage.removeItem("cc-t"); } catch(e) {} tok = ""; show("s1"); return; }
+      if (!d || d.pending) { $("stamp").textContent = "Reading the board, one moment"; if (tries < 8) setTimeout(function(){ load(tries + 1); }, 15000); return; }
+      var pipe = d.pipe || [], when = d.readAt ? new Date(d.readAt).toLocaleString() : "";
+      $("stamp").textContent = "Live data" + (when ? ", read " + when : "");
+      var keys = pipe.length ? Object.keys(pipe[0]) : [];
+      $("tiles").innerHTML = [["Pipeline Rows", pipe.length], ["ACS Conditions", (d.acs || []).length], ["IRL Rows", (d.irl || []).length], ["Fields Per Row", keys.length]]
+        .map(function(t){ return '<div class="tile"><i>' + esc(t[0]) + '</i><b>' + Number(t[1]).toLocaleString() + '</b></div>'; }).join("");
+      var codeKey = keys.filter(function(k){ return /code/i.test(k); })[0] || keys[0], nameKey = keys.filter(function(k){ return /name|project/i.test(k) && k !== codeKey; })[0] || keys[1];
+      $("list").innerHTML = pipe.slice(0, 40).map(function(r){ return '<div class="row"><b>' + esc(r[codeKey]) + '</b><span>' + esc(r[nameKey]) + '</span></div>'; }).join("");
+    }).catch(function(){ $("stamp").textContent = "No connection to the board. Pull down or reopen to retry."; });
+  }
+  if (tok) load(); else show("s1");
+})();
+</script>
+</body>
+</html>
