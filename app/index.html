@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 #gsi p{margin:0;color:#93a39a;font-size:14px;line-height:1.45}
 #gsiBtn{min-height:46px;width:280px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:0;border-radius:23px;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}#gsiBtn[hidden]{display:none}
 #gsiMsg{color:#e5847a;font-size:13px;min-height:1em}
-#gsi a{color:#93a39a;font-size:13px}#gsiOpen{color:#5fb87a!important;font-weight:600}#gsiStep{color:#5d6d64;font-size:11px;min-height:1em}
+#gsi a{color:#93a39a;font-size:13px}#gsiOpen{color:#5fb87a!important;font-weight:600}#gsiNum{display:grid;gap:4px;color:#EAF0EB;font-size:15px}#gsiNum b{font-size:40px;letter-spacing:4px;color:#5fb87a}#gsiNum span{color:#93a39a;font-size:13px}#gsiNum[hidden]{display:none}#gsiStep{color:#5d6d64;font-size:11px;min-height:1em}
 #newtag{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;background:#0c1513;border:1px solid #2b4a3a;color:#5fb87a;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;transition:opacity .4s}
 [hidden]{display:none!important}
 </style>
@@ -75,6 +75,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   <h1><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path d="M20 10 L44 10 L56 32 L44 54 L20 54 L8 32" fill="none" stroke="#5fb87a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>Command Center</h1>
   <p>Sign in once with the Google account of the email G3AC invited. You stay signed in on this device.</p>
   <button type="button" id="gsiBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17.1z"/><path fill="#FBBC05" d="M10.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign In With Google</button>
+  <div id="gsiNum" hidden></div>
   <div id="gsiMsg" role="alert"></div>
   <a href="#" id="gsiCode">No Google account? Email me a code instead</a>
   <a id="gsiOpen" href="#">Already signed in before? Open The Board</a>
@@ -111,7 +112,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   /* 2026-12-28 updates come through the icon: when the app comes back to the front after 30 min or more,
      it checks whether this page has a newer version and reloads if so; after 12 h away it always reloads,
      so the board is fresh too. The sign in is kept, so a reload needs nothing from the person. */
-  var BUILD = "app-2026-12-28i", hiddenAt = 0;
+  var BUILD = "app-2026-12-28j", hiddenAt = 0;
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) { hiddenAt = Date.now(); return; }
     var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
@@ -138,14 +139,49 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   var BACK = "https://ag3ac.github.io/command-center/app/", PEND = "cc-gsi-pend", sentT = false;
   function rnd(){ var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function gsiSay(msg, bad, busy){ var m = $("gsiMsg"); m.style.color = bad ? "#e5847a" : "#93a39a"; m.textContent = msg || ""; $("gsiBtn").hidden = !!busy; }
+  /* Plan B (2026-12-28): iOS opens Google's page outside this app's storage, so Google's answer goes to the board
+     server (form_post) and this app collects the session with a secret only it holds (s; the server keeps only its
+     hash). The person must tap, on the server's page, the number shown here, so a forwarded link cannot sign in
+     someone else. Single use, 10 minutes, same checks as before. */
+  var EXEC = BOARD, BPEND = "cc-gsib", polling = 0;
   function goGoogle(){
-    var st = rnd(), no = rnd();
-    try { localStorage.setItem(PEND, JSON.stringify({ s: st, n: no, at: Date.now() })); } catch (e) {}
-    gsiSay("Opening Google", false, true); step("Step 1: opening Google");
-    location.assign("https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(GSI_CLIENT) +
-      "&redirect_uri=" + encodeURIComponent(BACK) + "&response_type=id_token&scope=openid%20email&prompt=select_account" +
-      "&state=" + st + "&nonce=" + no);
+    var s = rnd(); gsiSay("Opening Google", false, true); step("Step 1: asking the board for a sign in number");
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ f: "gsibstart", s: s }) })
+      .then(function(x){ return x.json(); })
+      .then(function(d){
+        if (!d || !d.h) { step("Stopped at step 1: board said " + (d && (d.why || d.error) || "no answer")); return showGsi("Google sign in could not start. Tap the button to try again.", true); }
+        try { localStorage.setItem(BPEND, JSON.stringify({ s: s, h: d.h, n: d.n, at: Date.now() })); } catch (e) {}
+        showNum(d.n); step("Step 2: waiting for Google");
+        var u = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(GSI_CLIENT) +
+          "&redirect_uri=" + encodeURIComponent(EXEC) + "&response_type=id_token&response_mode=form_post&scope=openid%20email&prompt=select_account" +
+          "&state=" + d.h + "&nonce=" + d.h;
+        startPoll();
+        location.assign(u);
+      }, function(){ step("Stopped at step 1: board not reached"); showGsi("Could not reach the board. Check your connection and tap the button to try again.", true); });
   }
+  function showNum(n){ $("gsi").hidden = false; done(); $("gsiNum").hidden = false; $("gsiNum").innerHTML = "Your number <b>" + n + "</b><span>On Google's page, tap " + n + ".</span>"; gsiSay("", false, true); }
+  function startPoll(){ if (polling) return; polling = setInterval(poll, 2000); poll(); }
+  function stopPoll(){ clearInterval(polling); polling = 0; }
+  function poll(){
+    var pd = null; try { pd = JSON.parse(localStorage.getItem(BPEND) || "null"); } catch (e) {}
+    if (!pd || Date.now() - pd.at > 10 * 60000) { stopPoll(); if (pd) { try { localStorage.removeItem(BPEND); } catch (e) {} $("gsiNum").hidden = true; step("Stopped at step 2: sign in timed out"); showGsi("Google sign in did not finish in 10 minutes. Tap the button to try again.", true); } return; }
+    if (document.hidden) return;
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ f: "gsibpoll", h: pd.h, s: pd.s }) })
+      .then(function(x){ return x.json(); })
+      .then(function(d){
+        if (!d || d.wait) { if (d && d.step === "pick") step("Step 3: tap " + pd.n + " on Google's page"); return; }
+        stopPoll(); try { localStorage.removeItem(BPEND); } catch (e) {} $("gsiNum").hidden = true;
+        if (d.t) { try { localStorage.setItem(KEY, d.t); } catch (e) {} step("Signed in"); gsiSay(""); sentT = false; giveBoard(d.t); if (!boardWin) location.reload(); return; }
+        var w = { notapproved: (d.email || "That account") + " is not on the Command Center list. Pick the account of the email G3AC invited, or use the email code.",
+          number: "The number did not match, so the sign in was stopped. Tap the button to try again.",
+          google: "Google did not sign you in. Tap the button to try again, or use the email code.",
+          expired: "The sign in expired. Tap the button to try again." }[d.why] || "Google sign in did not finish. Tap the button to try again.";
+        step("Stopped: board said " + (d.why || d.error || "no answer")); showGsi(w, true);
+      }, function(){});
+  }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && polling) poll(); });
+  (function(){ var pd = null; try { pd = JSON.parse(localStorage.getItem(BPEND) || "null"); } catch (e) {}
+    if (pd && Date.now() - pd.at < 10 * 60000) setTimeout(function(){ showNum(pd.n); step("Step 2: waiting for Google"); startPoll(); }, 0); })();
   $("gsiBtn").onclick = goGoogle;
   function step(t){ $("gsiStep").textContent = t; }
   (function(){ var ID = "AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L", w = "team"; try { w = localStorage.getItem("cc-who") || "team"; } catch (e) {}
