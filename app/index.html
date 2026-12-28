@@ -112,7 +112,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   /* 2026-12-28 updates come through the icon: when the app comes back to the front after 30 min or more,
      it checks whether this page has a newer version and reloads if so; after 12 h away it always reloads,
      so the board is fresh too. The sign in is kept, so a reload needs nothing from the person. */
-  var BUILD = "app-2026-12-28j", hiddenAt = 0;
+  var BUILD = "app-2026-12-28k", hiddenAt = 0;
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) { hiddenAt = Date.now(); return; }
     var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
@@ -145,6 +145,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
      someone else. Single use, 10 minutes, same checks as before. */
   var EXEC = BOARD, BPEND = "cc-gsib", polling = 0;
   function goGoogle(){
+    stopPoll(); try { localStorage.removeItem(BPEND); } catch (e) {} $("gsiNum").hidden = true;
     var s = rnd(); gsiSay("Opening Google", false, true); step("Step 1: asking the board for a sign in number");
     fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ f: "gsibstart", s: s }) })
       .then(function(x){ return x.json(); })
@@ -159,7 +160,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
         location.assign(u);
       }, function(){ step("Stopped at step 1: board not reached"); showGsi("Could not reach the board. Check your connection and tap the button to try again.", true); });
   }
-  function showNum(n){ $("gsi").hidden = false; done(); $("gsiNum").hidden = false; $("gsiNum").innerHTML = "Your number <b>" + n + "</b><span>On Google's page, tap " + n + ".</span>"; gsiSay("", false, true); }
+  function showNum(n){ $("gsi").hidden = false; done(); $("gsiNum").hidden = false; $("gsiNum").innerHTML = "Your number <b>" + n + "</b><span>On Google's page, tap " + n + ". Closed Google's page? Tap the button again.</span>"; gsiSay("", false, false); }
   function startPoll(){ if (polling) return; polling = setInterval(poll, 2000); poll(); }
   function stopPoll(){ clearInterval(polling); polling = 0; }
   function poll(){
