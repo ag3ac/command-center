@@ -41,6 +41,13 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 #add ol b{color:#5fb87a;font-weight:600}
 #add .ic{display:inline-flex;vertical-align:-3px;width:18px;height:18px}
 #add a{color:#93a39a;font-size:13px;text-align:center}
+#gsi{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:#070b09}
+#gsi .in{box-sizing:border-box;width:min(380px,100%);background:#101713;border:1px solid #203029;border-radius:16px;padding:26px 24px;display:grid;gap:16px;justify-items:center;text-align:center}
+#gsi h1{margin:0;font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px;color:#5fb87a}
+#gsi p{margin:0;color:#93a39a;font-size:14px;line-height:1.45}
+#gsiBtn{min-height:44px}
+#gsiMsg{color:#e5847a;font-size:13px;min-height:1em}
+#gsi a{color:#93a39a;font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -62,6 +69,13 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   <b>Command Center</b>
   <div class="bar"><i></i></div>
   <small id="lmsg">Opening the board</small>
+</div></div>
+<div id="gsi" hidden><div class="in">
+  <h1><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path d="M20 10 L44 10 L56 32 L44 54 L20 54 L8 32" fill="none" stroke="#5fb87a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>Command Center</h1>
+  <p>Sign in once with your work Google account. You stay signed in on this device.</p>
+  <div id="gsiBtn"></div>
+  <div id="gsiMsg" role="alert"></div>
+  <a href="#" id="gsiCode">No Google account? Email me a code instead</a>
 </div></div>
 <div id="slow" hidden style="position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#0C1513;border:1px solid #2b4a3a;border-radius:14px;padding:12px;text-align:center;color:#DCE8E2;font-size:14px"><span id="diag" style="display:block;font-size:11px;color:#93a39a;margin-bottom:6px">Google page not loaded yet</span>Board did not open. <a href="https://script.google.com/a/macros/g3ac.com/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec?app=1" style="color:#5fb87a;font-weight:600">Open The Board</a> <button type="button" onclick="this.parentNode.hidden=true" style="margin-left:8px;background:none;border:0;color:#93a39a;font-size:18px">&times;</button></div>
 <div id="off" hidden style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#93a39a">No connection. Connect and reopen the app.</div>
@@ -92,11 +106,41 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   var f = $("board"), t0 = Date.now(), loads = 0, ready = false;
   function secs(){ return ((Date.now() - t0) / 1000).toFixed(1); }
   function done(){ if (ready) return; ready = true; $("load").className = "gone"; setTimeout(function(){ $("load").hidden = true; }, 400); }
+  /* 2026-12-28 Google sign in on the app page. The board says when it needs a sign in; the app page then shows
+     Google's button. Google's proof goes to the server in a POST body (never in a link), the server checks it was
+     made for this client, that the email is verified and approved, and answers with the usual session. */
+  var GSI_CLIENT = "";   /* the OAuth Web client ID, set once the client exists in Google Cloud */
+  var API = BOARD, boardWin = null, boardOrigin = "", gsiCodeMode = false;
+  function showGsi(){
+    if (!GSI_CLIENT || gsiCodeMode) return;
+    $("gsi").hidden = false; done();
+    if (window.google && google.accounts && google.accounts.id) return render();
+    var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = render;
+    sc.onerror = function(){ $("gsiMsg").textContent = "Google sign in could not load. Use the email code instead."; };
+    document.head.appendChild(sc);
+  }
+  function render(){
+    google.accounts.id.initialize({ client_id: GSI_CLIENT, callback: onCred, ux_mode: "popup", auto_select: true, itp_support: true, use_fedcm_for_prompt: true });
+    google.accounts.id.renderButton($("gsiBtn"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", width: 280 });
+  }
+  function onCred(r){
+    $("gsiMsg").textContent = ""; $("gsiMsg").style.color = "#93a39a"; $("gsiMsg").textContent = "Signing you in";
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ f: "gsi", cred: r && r.credential }) })
+      .then(function(x){ return x.json(); })
+      .then(function(d){
+        $("gsiMsg").style.color = "#e5847a";
+        if (d && d.t) { try { localStorage.setItem(KEY, d.t); } catch (e) {} $("gsiMsg").textContent = ""; if (boardWin) boardWin.postMessage({ cc: "signin", t: d.t }, boardOrigin); $("gsi").hidden = true; return; }
+        $("gsiMsg").textContent = d && d.why === "notapproved" ? "That Google account is not approved for Command Center. Use your approved work account, or ask your G3AC contact." : "Google sign in did not work. Try again, or use the email code.";
+      }, function(){ $("gsiMsg").style.color = "#e5847a"; $("gsiMsg").textContent = "Could not reach the board. Check your connection and try again."; });
+  }
+  $("gsiCode").onclick = function(ev){ ev.preventDefault(); gsiCodeMode = true; $("gsi").hidden = true; };
   var KEY = "cc-shell-t", FROM = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   window.addEventListener("message", function(ev){
     var m = ev.data;
     if (!FROM.test(ev.origin) || !m || typeof m !== "object" || m.cc == null) return;
     if (m.cc === "ready") done();
+    else if (m.cc === "lock") { boardWin = ev.source; boardOrigin = ev.origin; showGsi(); }
+    else if (m.cc === "in") $("gsi").hidden = true;
     else if (m.cc === "t") { try { m.t ? localStorage.setItem(KEY, String(m.t)) : localStorage.removeItem(KEY); } catch (e) {} }
     else if (m.cc === "need-t") { var t = ""; try { t = localStorage.getItem(KEY) || ""; } catch (e) {} if (ev.source) ev.source.postMessage({cc: "t", t: t}, ev.origin); }
   });
