@@ -61,6 +61,30 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 .spin{width:22px;height:22px;margin:4px auto 0;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+#guide .stage{position:relative;height:150px;background:#0b0f0d;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#guide .sl{position:absolute;inset:14px;display:grid;align-content:center;opacity:0;transform:translateX(24px);transition:opacity .35s,transform .35s}
+#guide .sl.on{opacity:1;transform:none}
+#guide .bar{background:#1b1d1c;border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px;color:#e8e8e8;font-size:13px}
+#guide .ghost{height:40px}
+#guide .add{color:var(--green);font-weight:600}
+#guide .tap{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 0 rgba(95,184,122,.6);pointer-events:none;transition:left .5s ease,top .5s ease;animation:tp 1.1s ease-in-out infinite}
+@keyframes tp{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(95,184,122,.6)}45%{transform:scale(.8);box-shadow:0 0 0 12px rgba(95,184,122,0)}}
+#guide .cap{margin:0;font-size:15.5px;line-height:1.4;min-height:2.8em}
+#guide .cap b{color:var(--green)}
+#guide .dots{display:flex;gap:6px;justify-content:center}
+#guide .dots i{width:7px;height:7px;border-radius:50%;background:#2c3a32}
+#guide .dots i.on{background:var(--green)}
+#point{position:fixed;z-index:60;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--green);font-size:14px;font-weight:600}
+#point .arw{width:44px;height:44px;border-radius:50%;border:3px solid var(--green);display:grid;place-items:center;animation:bob 1s ease-in-out infinite}
+#point .arw:before{content:"";width:12px;height:12px;border-left:3px solid var(--green);border-bottom:3px solid var(--green)}
+#point.dn{right:calc(12px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));flex-direction:row-reverse}
+#point.dn .arw:before{transform:translate(-2px,-2px) rotate(-90deg)}
+#point.dn .arw{--d:6px}
+#point.up{left:calc(12px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top))}
+#point.up .arw:before{transform:translate(2px,2px) rotate(90deg)}
+#point .lbl{background:#0c1513;border:1px solid #2b4a3a;border-radius:10px;padding:6px 10px}
+@keyframes bob{50%{transform:translateY(var(--d,-6px))}}
+@media (prefers-reduced-motion:reduce){#guide .tap,#point .arw{animation:none}#guide .sl{transition:none}}
 [hidden]{display:none!important}
 </style>
 <script>
@@ -87,9 +111,9 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 
   <button type="button" class="btn" id="iosAdd" hidden>Add To Home Screen</button>
   <ol class="steps" id="ios" hidden>
-    <li><span>Tap <button type="button" class="lk" data-act="share">Share</button>. On a wide screen it is under the <button type="button" class="lk" data-act="guide">&#8801; menu button</button> at the left of the address.</span></li>
-    <li><span>Tap <button type="button" class="lk" data-act="guide">Add to Home Screen</button>, keep <button type="button" class="lk" data-act="guide">Open as Web App</button> on, then tap <button type="button" class="lk" data-act="guide">Add</button>.</span></li>
-    <li><span>Open <b>Command Center</b> from your Home Screen and sign in with your work email.</span></li>
+    <li><span id="s1">Tap <button type="button" class="lk" data-act="guide">Share</button>.</span></li>
+    <li><span>Tap <button type="button" class="lk" data-act="guide">Add to Home Screen</button>, keep <b>Open as Web App</b> on, then tap <b>Add</b>.</span></li>
+    <li><span>Open <b>Command Center</b> from your Home Screen and sign in once.</span></li>
   </ol>
   <p class="note" id="iosNote" hidden>Opening the board, iOS shows a thin bar with the address at the top. That is normal for now.</p>
   <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
@@ -111,17 +135,19 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   <p class="note">Sign in once with your G3AC Google account. Partners sign in with their approved email.</p>
 </main>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gT"><div class="gbox">
-  <h2 id="gT">Add Command Center To Your Home Screen</h2>
-  <div class="gs"><p>1. Tap the <b>&#8801;</b> button at the left of Safari's address bar. If you see a <b>Share</b> button at the bottom of Safari instead, tap that.</p>
-    <div class="pic" aria-hidden="true"><span class="rnd"></span><span class="pill"><span class="ring">&#8801;</span><span>ag3ac.github.io</span></span><span class="rnd"></span></div></div>
-  <div class="gs"><p>2. Tap <b>Share</b>.</p>
-    <div class="menu" aria-hidden="true"><div>Reload</div><div class="hi">Share <span>&#8679;</span></div><div>Add Bookmark</div></div></div>
-  <div class="gs"><p>3. Scroll down the list and tap <b>Add to Home Screen</b>.</p>
-    <div class="menu" aria-hidden="true"><div>Copy</div><div>Add to Reading List</div><div class="hi">Add to Home Screen <span>&#8853;</span></div></div></div>
-  <div class="gs"><p>4. Keep <b>Open as Web App</b> on, then tap <b>Add</b> at the top right.</p>
-    <div class="menu" aria-hidden="true"><div>Command Center <span style="color:var(--green);font-weight:600">Add</span></div><div class="hi">Open as Web App <span class="tg"></span></div></div></div>
+  <h2 id="gT">Add To Home Screen</h2>
+  <div class="stage" aria-hidden="true">
+    <div class="sl on" data-n="1"><div class="bar"><span class="rnd"></span><span class="pill"><span id="slotL"><span class="ring" id="gBtn">&#8801;</span></span><span>ag3ac.github.io</span></span><span id="slotR" class="rnd"></span></div><div class="ghost"></div></div>
+    <div class="sl" data-n="2"><div class="menu"><div>Reload</div><div class="hi">Share <span>&#8679;</span></div><div>Add Bookmark</div></div></div>
+    <div class="sl" data-n="3"><div class="menu"><div>Copy</div><div>Add to Reading List</div><div class="hi">Add to Home Screen <span>&#8853;</span></div></div></div>
+    <div class="sl" data-n="4"><div class="menu"><div>Command Center <span class="add">Add</span></div><div class="hi">Open as Web App <span class="tg"></span></div></div></div>
+    <span class="tap"></span>
+  </div>
+  <p class="cap" id="gCap"></p>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
   <button type="button" class="btn" id="gOk">Got It</button>
 </div></div>
+<div id="point" hidden aria-hidden="true"><span class="arw"></span><span class="lbl" id="pLbl"></span></div>
 <script>
 (function(){
   var ID = "AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L";
@@ -155,7 +181,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 
   /* install page */
   var ua = navigator.userAgent || "";
-  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 0);
   var isSafari = isIOS && !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
   var isAndroid = /Android/.test(ua);
   var prompt = null;
@@ -173,9 +199,39 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   };
   window.addEventListener("appinstalled", function(){ $("install").hidden = true; $("android").hidden = true; $("desktop").hidden = true; $("done").hidden = false; });
   /* tappable step words */
-  function showGuide(){ if (isIOS) { $("guide").hidden = false; $("gOk").focus(); } else if (prompt) $("install").onclick(); else $("guide").hidden = false; }
-  $("gOk").onclick = function(){ $("guide").hidden = true; };
-  $("guide").addEventListener("click", function(e){ if (e.target.id === "guide") $("guide").hidden = true; });
+  /* 2026-12-28 animated guide, matched to the screen: on a phone (or the Duo folded) Safari keeps Share under
+     the ... button at the bottom right; on a wide screen (iPad, the Duo unfolded) it is in the menu at the left
+     of the address. A pointer at that edge of the screen shows where the real button is. */
+  function wide(){ return Math.min(window.innerWidth, screen.width || 9999) >= 700; }
+  var caps, gi = 0, gt = null;
+  function layout(){
+    var w = wide();
+    caps = w ? ["Tap the <b>&#8801;</b> button at the left of the address bar.", "Tap <b>Share</b>.", "Scroll down and tap <b>Add to Home Screen</b>.", "Keep <b>Open as Web App</b> on, then tap <b>Add</b>."]
+             : ["Tap the <b>&middot;&middot;&middot;</b> button at the bottom right of Safari. If you see <b>Share</b> &#8679; there, tap it.", "Tap <b>Share</b>.", "Scroll down and tap <b>Add to Home Screen</b>.", "Keep <b>Open as Web App</b> on, then tap <b>Add</b>."];
+    $("gBtn").innerHTML = w ? "&#8801;" : "&middot;&middot;&middot;";
+    var gb = $("gBtn"), R = $("slotR");
+    if (w) { $("slotL").appendChild(gb); R.className = "rnd"; } else { R.appendChild(gb); R.className = ""; }
+    $("point").className = w ? "up" : "dn"; $("pLbl").textContent = w ? "Start here: \u2261" : "Start here: \u00b7\u00b7\u00b7";
+    $("s1").innerHTML = w ? 'Tap the <button type="button" class="lk" data-act="guide">&#8801; menu</button> at the left of the address, then <b>Share</b>.' : 'Tap <button type="button" class="lk" data-act="guide">&middot;&middot;&middot;</button> at the bottom right of Safari, then <b>Share</b>.';
+  }
+  function frame(i){
+    gi = i; var sl = document.querySelectorAll("#guide .sl"), d = document.querySelectorAll("#guide .dots i");
+    for (var k = 0; k < sl.length; k++) { sl[k].classList.toggle("on", k === i); d[k].classList.toggle("on", k === i); }
+    $("gCap").innerHTML = caps[i];
+    var st = document.querySelector("#guide .stage").getBoundingClientRect(), tgt = i === 0 ? $("gBtn") : sl[i].querySelector(".hi");
+    var r = tgt.getBoundingClientRect(), tap = document.querySelector("#guide .tap");
+    setTimeout(function(){ var r2 = (i === 0 ? $("gBtn") : sl[i].querySelector(".hi")).getBoundingClientRect(); var x = i === 0 ? r2.left + r2.width / 2 : r2.right - 34; tap.style.left = (x - st.left - 17) + "px"; tap.style.top = (r2.top + r2.height / 2 - st.top - 17) + "px"; }, 360);
+  }
+  function showGuide(){
+    if (!isIOS) { if (prompt) $("install").onclick(); else $("guide").hidden = false; return; }
+    layout(); $("guide").hidden = false; frame(0);
+    clearInterval(gt); gt = setInterval(function(){ frame((gi + 1) % 4); }, 2600);
+    $("gOk").focus();
+  }
+  function closeGuide(){ $("guide").hidden = true; clearInterval(gt); }
+  $("gOk").onclick = closeGuide;
+  $("guide").addEventListener("click", function(e){ if (e.target.id === "guide") closeGuide(); });
+  if (isIOS && isSafari) { layout(); $("point").hidden = false; window.addEventListener("resize", function(){ layout(); if (!$("guide").hidden) frame(gi); }); }
   function share(){
     var url = location.href.split("#")[0].split("?")[0];
     if (navigator.share) { try { navigator.share({ title: "Command Center", url: url }).then(showGuide, showGuide); return; } catch(e) {} }
