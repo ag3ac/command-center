@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 #gsi p{margin:0;color:#93a39a;font-size:14px;line-height:1.45}
 #gsiBtn{min-height:46px;width:280px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:0;border-radius:23px;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}#gsiBtn[hidden]{display:none}
 #gsiMsg{color:#e5847a;font-size:13px;min-height:1em}
-#gsi a{color:#93a39a;font-size:13px}
+#gsi a{color:#93a39a;font-size:13px}#gsiOpen{color:#5fb87a!important;font-weight:600}#gsiStep{color:#5d6d64;font-size:11px;min-height:1em}
 #newtag{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;background:#0c1513;border:1px solid #2b4a3a;color:#5fb87a;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;transition:opacity .4s}
 [hidden]{display:none!important}
 </style>
@@ -73,10 +73,12 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 </div></div>
 <div id="gsi" hidden><div class="in">
   <h1><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path d="M20 10 L44 10 L56 32 L44 54 L20 54 L8 32" fill="none" stroke="#5fb87a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>Command Center</h1>
-  <p>Sign in once with your work Google account. You stay signed in on this device.</p>
+  <p>Sign in once with the Google account of the email G3AC invited. You stay signed in on this device.</p>
   <button type="button" id="gsiBtn"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17.1z"/><path fill="#FBBC05" d="M10.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign In With Google</button>
   <div id="gsiMsg" role="alert"></div>
   <a href="#" id="gsiCode">No Google account? Email me a code instead</a>
+  <a id="gsiOpen" href="#">Already signed in before? Open The Board</a>
+  <small id="gsiStep"></small>
 </div></div>
 <div id="newtag" hidden>New Command Center App</div>
 <div id="slow" hidden style="position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#0C1513;border:1px solid #2b4a3a;border-radius:14px;padding:12px;text-align:center;color:#DCE8E2;font-size:14px"><span id="diag" style="display:block;font-size:11px;color:#93a39a;margin-bottom:6px">Google page not loaded yet</span>Board did not open. <a href="https://script.google.com/a/macros/g3ac.com/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec?app=1" style="color:#5fb87a;font-weight:600">Open The Board</a> <button type="button" onclick="this.parentNode.hidden=true" style="margin-left:8px;background:none;border:0;color:#93a39a;font-size:18px">&times;</button></div>
@@ -109,7 +111,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   /* 2026-12-28 updates come through the icon: when the app comes back to the front after 30 min or more,
      it checks whether this page has a newer version and reloads if so; after 12 h away it always reloads,
      so the board is fresh too. The sign in is kept, so a reload needs nothing from the person. */
-  var BUILD = "app-2026-12-28h", hiddenAt = 0;
+  var BUILD = "app-2026-12-28i", hiddenAt = 0;
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) { hiddenAt = Date.now(); return; }
     var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
@@ -139,12 +141,15 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   function goGoogle(){
     var st = rnd(), no = rnd();
     try { localStorage.setItem(PEND, JSON.stringify({ s: st, n: no, at: Date.now() })); } catch (e) {}
-    gsiSay("Opening Google", false, true);
+    gsiSay("Opening Google", false, true); step("Step 1: opening Google");
     location.assign("https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(GSI_CLIENT) +
       "&redirect_uri=" + encodeURIComponent(BACK) + "&response_type=id_token&scope=openid%20email&prompt=select_account" +
       "&state=" + st + "&nonce=" + no);
   }
   $("gsiBtn").onclick = goGoogle;
+  function step(t){ $("gsiStep").textContent = t; }
+  (function(){ var ID = "AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L", w = "team"; try { w = localStorage.getItem("cc-who") || "team"; } catch (e) {}
+    $("gsiOpen").href = w === "partner" ? "https://script.google.com/macros/s/" + ID + "/exec?app=1" : "https://script.google.com/a/macros/g3ac.com/s/" + ID + "/exec?app=1"; })();
   function showGsi(msg, bad){
     if (!GSI_CLIENT || gsiCodeMode) return;
     $("gsi").hidden = false; done();
@@ -152,29 +157,33 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   }
   function giveBoard(t){ if (boardWin && !sentT) { sentT = true; boardWin.postMessage({ cc: "signin", t: t }, boardOrigin); } $("gsi").hidden = true; }
   function onCred(cred){
-    $("gsi").hidden = false; done(); gsiSay("Signing you in", false, true);
+    $("gsi").hidden = false; done(); gsiSay("Signing you in", false, true); step("Step 3: checking with the board");
     fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ f: "gsi", cred: cred }) })
       .then(function(x){ return x.json(); })
       .then(function(d){
         if (d && d.t) { try { localStorage.setItem(KEY, d.t); } catch (e) {} gsiSay(""); giveBoard(d.t); return; }
+        step("Stopped at step 3: board said " + (d && d.why || "no answer"));
         showGsi(d && d.why === "notapproved" ? "That Google account is not approved for Command Center. Use your approved work account, or ask your G3AC contact." : "Google sign in did not finish. Tap the button to try again.", true);
-      }, function(){ showGsi("Could not reach the board. Check your connection and tap the button to try again.", true); });
+      }, function(){ step("Stopped at step 3: board not reached"); showGsi("Could not reach the board. Check your connection and tap the button to try again.", true); });
   }
   /* coming back from Google */
   (function(){
     var h = location.hash, pend = null;
     try { pend = JSON.parse(localStorage.getItem(PEND) || "null"); localStorage.removeItem(PEND); } catch (e) {}
     if (!/[#&](id_token|error|state)=/.test(h)) {
-      if (pend && Date.now() - pend.at < 15 * 60000) setTimeout(function(){ showGsi("Google sign in did not finish. Tap the button to try again.", true); }, 0);
+      if (pend && Date.now() - pend.at < 15 * 60000) setTimeout(function(){ showGsi("Google sign in did not finish. Tap the button to try again.", true); step("Stopped at step 2: Google did not send an answer back to this app"); }, 0);
       return;
     }
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     var q = {}; h.slice(1).split("&").forEach(function(kv){ var i = kv.indexOf("="); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); });
-    var fail = function(){ setTimeout(function(){ showGsi("Google sign in did not finish. Tap the button to try again.", true); }, 0); };
-    if (!pend || q.state !== pend.s || !q.id_token) return fail();
+    var fail = function(why){ setTimeout(function(){ showGsi("Google sign in did not finish. Tap the button to try again.", true); step("Stopped at step 2: " + why); }, 0); };
+    if (q.error) return fail("Google said " + String(q.error).slice(0, 40));
+    if (!pend) return fail("this app had no sign in waiting (Google opened outside the app)");
+    if (q.state !== pend.s) return fail("answer was for another sign in");
+    if (!q.id_token) return fail("no Google proof in the answer");
     var nonce = "";
     try { var p = q.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); while (p.length % 4) p += "="; nonce = JSON.parse(atob(p)).nonce; } catch (e) {}
-    if (nonce !== pend.n) return fail();
+    if (nonce !== pend.n) return fail("Google proof did not match this sign in");
     setTimeout(function(){ onCred(q.id_token); }, 0);
   })();
   $("gsiCode").onclick = function(ev){ ev.preventDefault(); gsiCodeMode = true; $("gsi").hidden = true; };
