@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Command Center</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070b09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Command Center">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
+<style>
+html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#board{position:fixed;inset:0;width:100%;height:100%;border:0;background:#070b09;display:block}
+#gate{position:fixed;inset:0;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+#gate .in{display:grid;gap:14px;justify-items:center;width:min(360px,100%)}
+#gate img{width:84px;height:84px;border-radius:20px;border:1px solid #1f7a3a}
+#gate h1{margin:0;font-size:24px;font-weight:600}
+#gate p{margin:0;color:#93a39a;font-size:14px;line-height:1.45}
+#msg{min-height:1.2em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<iframe id="board" title="Command Center" allow="fullscreen; clipboard-write"></iframe>
+<div id="off" hidden style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#93a39a">No connection. Connect and reopen the app.</div>
+<script>
+/* 2026-12-28: the app shell. The board loads inside this page, so the installed app never leaves
+   ag3ac.github.io and iOS shows no browser frame. Sign in happens on the board itself (email code
+   or a saved session), which needs no Google cookies inside the frame. */
+(function(){
+  var BOARD = "https://script.google.com/macros/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec";
+  if (navigator.onLine === false) { document.getElementById("off").hidden = false; return; }
+  document.getElementById("board").src = BOARD + "?app=1&shell=1";
+})();
+</script>
+</body>
+</html>
