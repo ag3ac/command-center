@@ -22,25 +22,63 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 #gate h1{margin:0;font-size:24px;font-weight:600}
 #gate p{margin:0;color:#93a39a;font-size:14px;line-height:1.45}
 #msg{min-height:1.2em}
+#load{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:#070b09;transition:opacity .35s ease;text-align:center;padding:24px}
+#load.gone{opacity:0;pointer-events:none}
+#load .in{display:grid;gap:18px;justify-items:center}
+#load svg{width:76px;height:76px;animation:ccpulse 1.6s ease-in-out infinite}
+#load b{font-size:20px;font-weight:600;color:#e8efe9}
+#load .bar{width:180px;height:3px;border-radius:3px;background:#14231b;overflow:hidden}
+#load .bar i{display:block;width:40%;height:100%;border-radius:3px;background:#5fb87a;animation:ccslide 1.2s ease-in-out infinite}
+#load small{color:#93a39a;font-size:13px;min-height:1.2em}
+@keyframes ccpulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
+@keyframes ccslide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){#load svg,#load .bar i{animation-duration:3s}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <iframe id="board" title="Command Center" allow="fullscreen; clipboard-write"></iframe>
-<div id="slow" hidden style="position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#0C1513;border:1px solid #2b4a3a;border-radius:14px;padding:12px;text-align:center;color:#DCE8E2;font-size:14px"><span id="diag" style="display:block;font-size:11px;color:#93a39a;margin-bottom:6px">Google page not loaded yet</span>Board not showing? <a href="https://script.google.com/a/macros/g3ac.com/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec?app=1" style="color:#5fb87a;font-weight:600">Open The Board</a> <button type="button" onclick="this.parentNode.hidden=true" style="margin-left:8px;background:none;border:0;color:#93a39a;font-size:18px">&times;</button></div>
+<div id="load" role="status" aria-live="polite"><div class="in">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 10 L44 10 L56 32 L44 54 L20 54 L8 32" fill="none" stroke="#5fb87a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  <b>Command Center</b>
+  <div class="bar"><i></i></div>
+  <small id="lmsg">Opening the board</small>
+</div></div>
+<div id="slow" hidden style="position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#0C1513;border:1px solid #2b4a3a;border-radius:14px;padding:12px;text-align:center;color:#DCE8E2;font-size:14px"><span id="diag" style="display:block;font-size:11px;color:#93a39a;margin-bottom:6px">Google page not loaded yet</span>Board did not open. <a href="https://script.google.com/a/macros/g3ac.com/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec?app=1" style="color:#5fb87a;font-weight:600">Open The Board</a> <button type="button" onclick="this.parentNode.hidden=true" style="margin-left:8px;background:none;border:0;color:#93a39a;font-size:18px">&times;</button></div>
 <div id="off" hidden style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#93a39a">No connection. Connect and reopen the app.</div>
 <script>
 /* 2026-12-28: the app shell. The board loads inside this page, so the installed app never leaves
-   ag3ac.github.io and iOS shows no browser frame. Sign in happens on the board itself (email code
-   or a saved session), which needs no Google cookies inside the frame. */
+   ag3ac.github.io and iOS shows no browser frame. Sign in happens on the board itself (email code).
+   A branded loading screen covers the frame until the board has drawn; the help bar shows only if
+   nothing loaded after 25 s. The sign in is also kept here, on the app's own address, and handed back
+   to the board when it opens (needs the board's shell block; harmless without it). */
 (function(){
   var BOARD = "https://script.google.com/macros/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec";
-  if (navigator.onLine === false) { document.getElementById("off").hidden = false; return; }
-  var f = document.getElementById("board"), ok = false;
-  var t0 = Date.now(), loads = 0;
-  f.onload = function(){ ok = true; loads++; var d = document.getElementById("diag"); if (d) d.textContent = "Google page loaded " + loads + "x, after " + ((Date.now() - t0) / 1000).toFixed(1) + " s"; };
+  var $ = function(id){ return document.getElementById(id); };
+  if (navigator.onLine === false) { $("load").hidden = true; $("off").hidden = false; return; }
+  var f = $("board"), t0 = Date.now(), loads = 0, ready = false;
+  function secs(){ return ((Date.now() - t0) / 1000).toFixed(1); }
+  function done(){ if (ready) return; ready = true; $("load").className = "gone"; setTimeout(function(){ $("load").hidden = true; }, 400); }
+  var KEY = "cc-shell-t", FROM = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  window.addEventListener("message", function(ev){
+    var m = ev.data;
+    if (!FROM.test(ev.origin) || !m || typeof m !== "object" || m.cc == null) return;
+    if (m.cc === "ready") done();
+    else if (m.cc === "t") { try { m.t ? localStorage.setItem(KEY, String(m.t)) : localStorage.removeItem(KEY); } catch (e) {} }
+    else if (m.cc === "need-t") { var t = ""; try { t = localStorage.getItem(KEY) || ""; } catch (e) {} if (ev.source) ev.source.postMessage({cc: "t", t: t}, ev.origin); }
+  });
+  f.onload = function(){
+    loads++;
+    $("diag").textContent = "Google page loaded " + loads + "x, after " + secs() + " s";
+    /* the frame's load event waits for the board inside it, so the board has drawn by now;
+       a short pause lets its first paint land before the loading screen fades */
+    var has = false; try { has = !!localStorage.getItem(KEY); } catch (e) {}
+    setTimeout(done, has ? 9000 : 600);   /* signed in: wait for the board to say it has drawn */
+  };
+  var tips = [[4000, "Signing you in"], [9000, "Loading live data"], [16000, "Still loading, one moment"]];
+  tips.forEach(function(x){ setTimeout(function(){ if (!ready) $("lmsg").textContent = x[1]; }, x[0]); });
   f.src = BOARD + "?app=1&shell=1";
-  setTimeout(function(){ document.getElementById("slow").hidden = false; }, 6000);
+  setTimeout(function(){ if (!loads) { $("slow").hidden = false; done(); } }, 25000);
 })();
 </script>
 </body>
