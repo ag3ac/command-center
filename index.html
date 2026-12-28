@@ -74,7 +74,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 #guide .dots{display:flex;gap:6px;justify-content:center}
 #guide .dots i{width:7px;height:7px;border-radius:50%;background:#2c3a32}
 #guide .dots i.on{background:var(--green)}
-#point{position:fixed;z-index:60;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--green);font-size:14px;font-weight:600}
+#point{position:fixed;z-index:40;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--green);font-size:14px;font-weight:600}
 #point .arw{width:44px;height:44px;border-radius:50%;border:3px solid var(--green);display:grid;place-items:center;animation:bob 1s ease-in-out infinite}
 #point .arw:before{content:"";width:12px;height:12px;border-left:3px solid var(--green);border-bottom:3px solid var(--green)}
 #point.dn{right:calc(12px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));flex-direction:row-reverse}
@@ -85,6 +85,27 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 #point .lbl{background:#0c1513;border:1px solid #2b4a3a;border-radius:10px;padding:6px 10px}
 @keyframes bob{50%{transform:translateY(var(--d,-6px))}}
 @media (prefers-reduced-motion:reduce){#guide .tap,#point .arw{animation:none}#guide .sl{transition:none}}
+#old{position:fixed;inset:0;z-index:50;background:rgba(3,6,4,.86);display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+#old .gbox{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px;text-align:left}
+#old h2{margin:0;font-size:18px;font-weight:600}
+#old .icons{display:flex;gap:18px;justify-content:center;align-items:flex-start;text-align:center;font-size:12.5px;color:var(--muted)}
+#old .icons img,#old .icons .snap{width:60px;height:60px;border-radius:14px;display:block;margin:0 auto 6px}
+#old .icons .snap{background:linear-gradient(#1d2a24 0 30%,#0d1411 30% 100%);border:1px solid #2c3a32;display:grid;place-items:center;color:#e8efe9;font-weight:600;font-size:22px}
+#old .icons .x{box-shadow:0 0 0 3px #e5847a}
+#old .icons .ok{box-shadow:0 0 0 3px var(--green)}
+#old .stage{position:relative;height:160px;background:#0b0f0d;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#old .sl{position:absolute;inset:12px;display:grid;align-content:center;justify-items:center;opacity:0;transition:opacity .35s}
+#old .sl.on{opacity:1}
+#old .press{animation:press 1.3s ease-in-out infinite}
+@keyframes press{40%,60%{transform:scale(.88);box-shadow:0 0 0 8px rgba(229,132,122,.25)}}
+#old .pop{background:#1b1d1c;border-radius:12px;min-width:220px;font-size:14px;color:#e8e8e8;overflow:hidden}
+#old .pop div{padding:9px 12px;border-top:1px solid #2c2f2d}
+#old .pop div:first-child{border-top:0}
+#old .pop .red{color:#ff6b5f;font-weight:600;box-shadow:inset 0 0 0 2px #e5847a;border-radius:10px}
+#old .cap{margin:0;font-size:15px;line-height:1.4;min-height:2.8em}
+#old .cap b{color:var(--green)}
+.oldlk{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+@media (prefers-reduced-motion:reduce){#old .press{animation:none}#old .sl{transition:none}}
 [hidden]{display:none!important}
 </style>
 <script>
@@ -115,6 +136,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
     <li><span>Tap <button type="button" class="lk" data-act="guide">Add to Home Screen</button>, keep <b>Open as Web App</b> on, then tap <b>Add</b>.</span></li>
     <li><span>Open <b>Command Center</b> from your Home Screen and sign in once.</span></li>
   </ol>
+  <button type="button" class="oldlk" id="oldLk" hidden>Have an old Command Center icon?</button>
   <p class="note" id="iosNote" hidden>Opening the board, iOS shows a thin bar with the address at the top. That is normal for now.</p>
   <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
 
@@ -146,6 +168,17 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   <p class="cap" id="gCap"></p>
   <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
   <button type="button" class="btn" id="gOk">Got It</button>
+</div></div>
+<div id="old" hidden role="dialog" aria-modal="true" aria-labelledby="oT"><div class="gbox">
+  <h2 id="oT">Remove An Old Icon</h2>
+  <div class="icons"><div><span class="snap x">C</span>Old: a page picture<br>or a letter. Delete it.</div><div><img class="ok" src="icons/icon-192.png" alt="">New: the green<br>hexagon. Keep it.</div></div>
+  <div class="stage" aria-hidden="true">
+    <div class="sl on"><span class="snap press" style="width:60px;height:60px;border-radius:14px;background:linear-gradient(#1d2a24 0 30%,#0d1411 30% 100%);border:1px solid #2c3a32;display:grid;place-items:center;color:#e8efe9;font-weight:600;font-size:22px">C</span></div>
+    <div class="sl"><div class="pop"><div>Edit Home Screen</div><div>Share App</div><div class="red">Remove App</div></div></div>
+    <div class="sl"><div class="pop"><div class="red">Delete App</div><div>Remove from Home Screen</div><div>Cancel</div></div></div>
+  </div>
+  <p class="cap" id="oCap"></p>
+  <button type="button" class="btn" id="oOk">Done</button>
 </div></div>
 <div id="point" hidden aria-hidden="true"><span class="arw"></span><span class="lbl" id="pLbl"></span></div>
 <script>
@@ -232,6 +265,14 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   $("gOk").onclick = closeGuide;
   $("guide").addEventListener("click", function(e){ if (e.target.id === "guide") closeGuide(); });
   if (isIOS && isSafari) { layout(); $("point").hidden = false; window.addEventListener("resize", function(){ layout(); if (!$("guide").hidden) frame(gi); }); }
+  /* 2026-12-28 removing an icon made from the board itself (Apple lets no page do it for people) */
+  var oCaps = ["Press and hold the <b>old</b> Command Center icon on your Home Screen.", "Tap <b>Remove App</b>.", "Tap <b>Delete App</b> (or <b>Remove from Home Screen</b>). Then add the new one with the steps above."], oi = 0, ot = null;
+  function oFrame(i){ oi = i; var sl = document.querySelectorAll("#old .sl"); for (var k = 0; k < sl.length; k++) sl[k].classList.toggle("on", k === i); $("oCap").innerHTML = oCaps[i]; }
+  function closeOld(){ $("old").hidden = true; clearInterval(ot); }
+  $("oldLk").onclick = function(){ $("old").hidden = false; oFrame(0); clearInterval(ot); ot = setInterval(function(){ oFrame((oi + 1) % 3); }, 2400); $("oOk").focus(); };
+  $("oOk").onclick = closeOld;
+  $("old").addEventListener("click", function(e){ if (e.target.id === "old") closeOld(); });
+  if (isIOS && isSafari) $("oldLk").hidden = false;
   function share(){
     var url = location.href.split("#")[0].split("?")[0];
     if (navigator.share) { try { navigator.share({ title: "Command Center", url: url }).then(showGuide, showGuide); return; } catch(e) {} }
