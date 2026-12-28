@@ -118,6 +118,17 @@ html.launch,html.launch body{height:100%;overflow:hidden}
      and iPhone, iPad and Duo show no browser frame. Sign in is G3M's email code, kept on the device. */
   if (document.documentElement.className === "launch") {
     var app = null, loaded = false;
+    /* Keeps the G3M sign in for this Home Screen app (28 Dec 2026): G3M (zsess.gs) stores a copy here and gets it back on the next open.
+       Only G3M's own Google frame is answered; nothing is put in a link. */
+    window.addEventListener("message", function(ev){
+      var d = ev.data; if (!d || !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin) || !ev.source) return;
+      var ok = false; try { var w = ev.source; for (var i = 0; i < 4 && w && !ok; i++) { ok = !!(app && app.firstChild && w === app.firstChild.contentWindow); w = w.parent === w ? null : w.parent; } } catch(e) {}
+      if (!ok) return;
+      try {
+        if (d.g3mSess === "get") ev.source.postMessage({g3mSess: "tok", t: localStorage.getItem("g3m-sess") || ""}, ev.origin);
+        else if (d.g3mSess === "set") { var t = String(d.t || ""); if (/^[A-Fa-f0-9]{32,}$/.test(t)) localStorage.setItem("g3m-sess", t); else if (!t) localStorage.removeItem("g3m-sess"); }
+      } catch(e) {}
+    });
     var go = function(){
       if (navigator.onLine === false) { $("launchMsg").textContent = "No Connection. Connect And Try Again."; $("retry").hidden = false; return; }
       $("launchMsg").textContent = "Opening G3M";
