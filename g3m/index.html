@@ -38,6 +38,11 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 [hidden]{display:none!important}
+html.launch,html.launch body{height:100%;overflow:hidden}
+#app{position:fixed;inset:0;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+#app .slow{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:14px}
+#app .slow a{color:var(--green);font-weight:600}
 </style>
 <script>
 /* opened from the Home Screen: go straight to the board */
@@ -90,14 +95,33 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch(e) {} }
 
-  /* launched from the Home Screen */
+  /* launched from the Home Screen: G3M loads inside this page, so the app never leaves this address
+     and iPhone, iPad and Duo show no browser frame. Sign in is G3M's email code, kept on the device. */
   if (document.documentElement.className === "launch") {
+    var app = null, loaded = false;
     var go = function(){
       if (navigator.onLine === false) { $("launchMsg").textContent = "No Connection. Connect And Try Again."; $("retry").hidden = false; return; }
-      location.replace(G3M);
+      $("launchMsg").textContent = "Opening G3M";
+      if (app) app.parentNode.removeChild(app);
+      app = document.createElement("div"); app.id = "app";
+      var f = document.createElement("iframe");
+      f.title = "G3M";
+      f.allow = "camera *; geolocation *; clipboard-read *; clipboard-write *; fullscreen *; web-share *";
+      f.onload = function(){ loaded = true; };
+      f.src = G3M + "?shell=1";
+      app.appendChild(f);
+      document.body.appendChild(app);
+      setTimeout(function(){
+        if (loaded || !app) return;
+        var d = document.createElement("div"); d.className = "slow";
+        d.innerHTML = 'G3M not showing? <a href="#" id="again">Try Again</a>';
+        app.appendChild(d);
+        $("again").onclick = function(e){ e.preventDefault(); go(); };
+      }, 20000);
     };
-    $("retry").onclick = function(){ $("retry").hidden = true; $("launchMsg").textContent = "Opening G3M"; go(); };
-    setTimeout(go, 350);
+    $("retry").onclick = function(){ $("retry").hidden = true; go(); };
+    window.addEventListener("online", function(){ if (!app) go(); });
+    setTimeout(go, 150);
     return;
   }
 
