@@ -48,6 +48,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 #gsiBtn{min-height:44px}
 #gsiMsg{color:#e5847a;font-size:13px;min-height:1em}
 #gsi a{color:#93a39a;font-size:13px}
+#newtag{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:7;background:#0c1513;border:1px solid #2b4a3a;color:#5fb87a;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;transition:opacity .4s}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -77,6 +78,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   <div id="gsiMsg" role="alert"></div>
   <a href="#" id="gsiCode">No Google account? Email me a code instead</a>
 </div></div>
+<div id="newtag" hidden>New Command Center App</div>
 <div id="slow" hidden style="position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#0C1513;border:1px solid #2b4a3a;border-radius:14px;padding:12px;text-align:center;color:#DCE8E2;font-size:14px"><span id="diag" style="display:block;font-size:11px;color:#93a39a;margin-bottom:6px">Google page not loaded yet</span>Board did not open. <a href="https://script.google.com/a/macros/g3ac.com/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec?app=1" style="color:#5fb87a;font-weight:600">Open The Board</a> <button type="button" onclick="this.parentNode.hidden=true" style="margin-left:8px;background:none;border:0;color:#93a39a;font-size:18px">&times;</button></div>
 <div id="off" hidden style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#93a39a">No connection. Connect and reopen the app.</div>
 <script>
@@ -101,6 +103,9 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
     $("inTab").onclick = function(ev){ ev.preventDefault(); try { sessionStorage.setItem("cc-tab", "1"); } catch (e) {} $("add").hidden = true; $("load").hidden = false; start(); };
     return;
   }
+  /* 2026-12-28: the first time the installed app opens, say so, so people can tell it from an old icon */
+  if (standalone) { var seen = false; try { seen = localStorage.getItem("cc-newtag") === "1"; localStorage.setItem("cc-newtag", "1"); } catch (e) {}
+    if (!seen) { $("newtag").hidden = false; setTimeout(function(){ $("newtag").style.opacity = "0"; setTimeout(function(){ $("newtag").hidden = true; }, 500); }, 5000); } }
   start();
   function start(){
   var f = $("board"), t0 = Date.now(), loads = 0, ready = false;
