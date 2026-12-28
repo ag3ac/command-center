@@ -31,6 +31,15 @@ h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.01em}
 .steps b{color:var(--green);font-weight:600}
 .gl{display:inline-block;vertical-align:-3px;width:17px;height:17px}
 #iosBox{display:grid;gap:12px}
+#iosBox .pic{background:#1b1d1c;border-radius:14px;padding:10px}
+#iosBox .tb{display:flex;align-items:center;gap:8px}
+#iosBox .addr{flex:1;background:#000;border-radius:999px;padding:9px 12px;color:#cfd6d1;font-size:13px;text-align:center}
+#iosBox .rb{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#2c2f2d;color:#e8e8e8;font-size:18px;line-height:1}
+#iosBox .ring{box-shadow:0 0 0 3px var(--green);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(95,184,122,.35)}}
+@media (prefers-reduced-motion:reduce){#iosBox .ring{animation:none}}
+#iosBox .narrow{display:none}
+@media (max-width:600px){#iosBox .wide{display:none}#iosBox .tb.narrow{display:flex}#iosBox b.narrow{display:inline}}
 .note{color:var(--muted);font-size:12.5px}
 .splash{display:none}
 html.launch .card>*{display:none}
@@ -65,20 +74,18 @@ html.launch,html.launch body{height:100%;overflow:hidden}
   <button type="button" class="btn" id="install" hidden>Install App</button>
 
   <div id="iosBox" hidden>
-    <button type="button" class="btn" id="prof">Install G3M</button>
-    <ol class="steps" id="profSteps" hidden>
-      <li><span>Tap <b>Allow</b>, then <b>Close</b>.</span></li>
-      <li><span>Open <b>Settings</b> and tap <b>Profile Downloaded</b> at the top.</span></li>
-      <li><span>Tap <b>Install</b>, enter your passcode, tap <b>Install</b> again, then <b>Done</b>.</span></li>
-      <li><span>Open <b>G3M</b> from your Home Screen. Remove any older G3M icon.</span></li>
+    <div class="pic" aria-hidden="true">
+      <div class="tb wide"><span class="addr" style="display:flex;align-items:center;gap:8px;padding:4px 6px"><span class="rb ring" style="width:28px;height:28px;background:#000">&#8801;</span><span style="flex:1">ag3ac.github.io</span><span style="width:28px"></span></span><span class="rb">+</span><span class="rb">&#10697;</span></div>
+      <div class="tb narrow"><span class="rb">&#8249;</span><span class="addr">ag3ac.github.io</span><span class="rb ring">&#8943;</span></div>
+    </div>
+    <ol class="steps" id="ios">
+      <li><span><b class="wide">Tap the &#8801; button inside the address bar, at its left,</b><b class="narrow">Tap the &#8943; button next to the address,</b> then tap <b>Share</b>.</span></li>
+      <li><span>Tap <b>Add to Home Screen</b>. You may need to scroll down to see it.</span></li>
+      <li><span>Keep <b>Open as Web App</b> on, then tap <b>Add</b>.</span></li>
+      <li><span>Open <b>G3M</b> from your Home Screen, then remove any older G3M icon (a plain "G").</span></li>
     </ol>
-    <p class="note" id="profAgain" hidden>No Allow message? <a href="G3M.mobileconfig" style="color:var(--green)">Tap here</a>.</p>
-    <button type="button" class="btn2" id="manualBtn">Or Add It From Safari's Share Menu</button>
-    <ol class="steps" id="ios" hidden>
-      <li><span>Tap the Share button <svg class="gl" viewBox="0 0 24 24" fill="none" stroke="#5fb87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>. If you can't see it, tap Safari's <b>&#8943;</b> or <b>&#8801;</b> button first.</span></li>
-      <li><span>Tap <b>Add to Home Screen</b>, keep <b>Open as Web App</b> on, then tap <b>Add</b>.</span></li>
-      <li><span>Open <b>G3M</b> from your Home Screen.</span></li>
-    </ol>
+    <p class="note">Or <a href="#" id="prof" style="color:var(--muted)">install with a profile</a>. Profiles don't work in Lockdown Mode.</p>
+    <p class="note" id="profAgain" hidden>Then open Settings, tap Profile Downloaded and Install. No Allow message? <a href="G3M.mobileconfig" style="color:var(--green)">Tap here</a>.</p>
   </div>
   <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
 
@@ -146,9 +153,8 @@ html.launch,html.launch body{height:100%;overflow:hidden}
   if (isIOS) {
     $("open").hidden = true;   /* adding G3M from Google's address gives a plain "G" icon and the browser bar */
     if (isSafari) $("iosBox").hidden = false; else $("iosOther").hidden = false;
-    $("manualBtn").onclick = function(){ $("manualBtn").hidden = true; $("ios").hidden = false; };
-    $("prof").onclick = function(){
-      $("profSteps").hidden = false; $("profAgain").hidden = false;
+    $("prof").onclick = function(e){
+      e.preventDefault(); $("profAgain").hidden = false;
       fetch("G3M.mobileconfig", {cache: "no-store"}).then(function(r){ return r.arrayBuffer(); }).then(function(b){
         location.href = URL.createObjectURL(new Blob([b], {type: "application/x-apple-aspen-config"}));
       }).catch(function(){ location.href = "G3M.mobileconfig"; });
