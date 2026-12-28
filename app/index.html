@@ -109,7 +109,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   /* 2026-12-28 updates come through the icon: when the app comes back to the front after 30 min or more,
      it checks whether this page has a newer version and reloads if so; after 12 h away it always reloads,
      so the board is fresh too. The sign in is kept, so a reload needs nothing from the person. */
-  var BUILD = "app-2026-12-28d", hiddenAt = 0;
+  var BUILD = "app-2026-12-28f", hiddenAt = 0;
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) { hiddenAt = Date.now(); return; }
     var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   /* 2026-12-28 Google sign in on the app page. The board says when it needs a sign in; the app page then shows
      Google's button. Google's proof goes to the server in a POST body (never in a link), the server checks it was
      made for this client, that the email is verified and approved, and answers with the usual session. */
-  var GSI_CLIENT = "";   /* the OAuth Web client ID, set once the client exists in Google Cloud */
+  var GSI_CLIENT = "896832167642-5f6antlrkvnqqjpva4k4cjqapa43hhsm.apps.googleusercontent.com";   /* the OAuth Web client ID, set once the client exists in Google Cloud */
   var API = BOARD, boardWin = null, boardOrigin = "", gsiCodeMode = false;
   function showGsi(){
     if (!GSI_CLIENT || gsiCodeMode) return;
