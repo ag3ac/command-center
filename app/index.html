@@ -27,6 +27,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 </head>
 <body>
 <iframe id="board" title="Command Center" allow="fullscreen; clipboard-write"></iframe>
+<div id="slow" hidden style="position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;background:#0C1513;border:1px solid #2b4a3a;border-radius:14px;padding:12px;text-align:center;color:#DCE8E2;font-size:14px">Board not showing? <a href="https://script.google.com/a/macros/g3ac.com/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec?app=1" style="color:#5fb87a;font-weight:600">Open The Board</a> <button type="button" onclick="this.parentNode.hidden=true" style="margin-left:8px;background:none;border:0;color:#93a39a;font-size:18px">&times;</button></div>
 <div id="off" hidden style="position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#93a39a">No connection. Connect and reopen the app.</div>
 <script>
 /* 2026-12-28: the app shell. The board loads inside this page, so the installed app never leaves
@@ -35,7 +36,10 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 (function(){
   var BOARD = "https://script.google.com/macros/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec";
   if (navigator.onLine === false) { document.getElementById("off").hidden = false; return; }
-  document.getElementById("board").src = BOARD + "?app=1&shell=1";
+  var f = document.getElementById("board"), ok = false;
+  f.onload = function(){ ok = true; };
+  f.src = BOARD + "?app=1&shell=1";
+  setTimeout(function(){ document.getElementById("slow").hidden = false; }, 6000);
 })();
 </script>
 </body>

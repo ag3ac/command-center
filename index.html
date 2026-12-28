@@ -146,7 +146,7 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
   if (document.documentElement.className === "launch") {
     var go = function(){
       if (navigator.onLine === false) { $("launchMsg").textContent = "No Connection. Connect And Try Again."; $("retry").hidden = false; return; }
-      location.replace("app/");
+      location.replace(URLS[who]);
     };
     $("retry").onclick = function(){ $("retry").hidden = true; $("launchMsg").textContent = "Opening The Live Board"; go(); };
     setTimeout(go, 350);
