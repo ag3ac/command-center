@@ -153,6 +153,7 @@ html.launch,html.launch body{height:100%;overflow:hidden}
   if (isIOS) {
     $("open").hidden = true;   /* adding G3M from Google's address gives a plain "G" icon and the browser bar */
     if (isSafari) $("iosBox").hidden = false; else $("iosOther").hidden = false;
+    if (/[?&]update=1/.test(location.search)) { document.querySelector(".sub").textContent = "Update Your G3M Icon"; document.title = "Update G3M Icon"; }
     $("prof").onclick = function(e){
       e.preventDefault(); $("profAgain").hidden = false;
       fetch("G3M.mobileconfig", {cache: "no-store"}).then(function(r){ return r.arrayBuffer(); }).then(function(b){
