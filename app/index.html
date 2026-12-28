@@ -33,11 +33,30 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
 @keyframes ccpulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
 @keyframes ccslide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){#load svg,#load .bar i{animation-duration:3s}}
+#add{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:#070b09;overflow:auto}
+#add .in{box-sizing:border-box;width:min(420px,100%);background:#101713;border:1px solid #203029;border-radius:16px;padding:24px;display:grid;gap:14px}
+#add h1{margin:0;font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px}
+#add p{margin:0;color:#93a39a;font-size:14px;line-height:1.45}
+#add ol{margin:0;padding-left:22px;display:grid;gap:9px;font-size:15px;line-height:1.4}
+#add ol b{color:#5fb87a;font-weight:600}
+#add .ic{display:inline-flex;vertical-align:-3px;width:18px;height:18px}
+#add a{color:#93a39a;font-size:13px;text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <iframe id="board" title="Command Center" allow="fullscreen; clipboard-write"></iframe>
+<div id="add" hidden><div class="in">
+  <h1><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path d="M20 10 L44 10 L56 32 L44 54 L20 54 L8 32" fill="none" stroke="#5fb87a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>Add Command Center To Your Home Screen</h1>
+  <p>The app opens full screen from its icon and signs you in once, there. A sign in made in this Safari tab does not carry over to the icon.</p>
+  <ol>
+    <li>Tap <b id="shareWord">Share</b> <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#5fb87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg><span id="menuHint"></span>.</li>
+    <li>Tap <b>Add to Home Screen</b>.</li>
+    <li>Leave <b>Open as Web App</b> on, then tap <b>Add</b>.</li>
+    <li>Open the new <b>Command Center</b> icon and sign in with your work email.</li>
+  </ol>
+  <a href="#" id="inTab">Continue in Safari instead</a>
+</div></div>
 <div id="load" role="status" aria-live="polite"><div class="in">
   <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 10 L44 10 L56 32 L44 54 L20 54 L8 32" fill="none" stroke="#5fb87a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>
   <b>Command Center</b>
@@ -56,6 +75,20 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   var BOARD = "https://script.google.com/macros/s/AKfycbzkSf8RkbbNMejgDWN03eyiwSDPUzapdNEOrU3lGpFyM7oLeXhp_NvDynNdswqMpn-L/exec";
   var $ = function(id){ return document.getElementById(id); };
   if (navigator.onLine === false) { $("load").hidden = true; $("off").hidden = false; return; }
+  /* 2026-12-28: in a plain Safari tab on iPhone or iPad, show the Add to Home Screen steps instead of the
+     sign in card. A sign in made in a Safari tab does not carry over to the icon, so it would cost a second code. */
+  var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 0);
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  var inTab = false; try { inTab = sessionStorage.getItem("cc-tab") === "1"; } catch (e) {}
+  if (ios && !standalone && !inTab) {
+    $("load").hidden = true; $("add").hidden = false;
+    /* unfolded Duo and iPad Safari keep Share behind the menu button beside the address */
+    if (window.innerWidth >= 700) $("menuHint").textContent = " (on a wide screen it sits in the \u2261 menu beside the address)";
+    $("inTab").onclick = function(ev){ ev.preventDefault(); try { sessionStorage.setItem("cc-tab", "1"); } catch (e) {} $("add").hidden = true; $("load").hidden = false; start(); };
+    return;
+  }
+  start();
+  function start(){
   var f = $("board"), t0 = Date.now(), loads = 0, ready = false;
   function secs(){ return ((Date.now() - t0) / 1000).toFixed(1); }
   function done(){ if (ready) return; ready = true; $("load").className = "gone"; setTimeout(function(){ $("load").hidden = true; }, 400); }
@@ -79,6 +112,7 @@ html,body{margin:0;height:100%;background:#070b09;color:#e8efe9;font-family:Inte
   tips.forEach(function(x){ setTimeout(function(){ if (!ready) $("lmsg").textContent = x[1]; }, x[0]); });
   f.src = BOARD + "?app=1&shell=1";
   setTimeout(function(){ if (!loads) { $("slow").hidden = false; done(); } }, 25000);
+  }
 })();
 </script>
 </body>
