@@ -30,6 +30,7 @@ h1{margin:0;font-size:26px;font-weight:600;letter-spacing:.01em}
 .steps li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
 .steps b{color:var(--green);font-weight:600}
 .gl{display:inline-block;vertical-align:-3px;width:17px;height:17px}
+#iosBox{display:grid;gap:12px}
 .note{color:var(--muted);font-size:12.5px}
 .splash{display:none}
 html.launch .card>*{display:none}
@@ -63,11 +64,22 @@ html.launch,html.launch body{height:100%;overflow:hidden}
 
   <button type="button" class="btn" id="install" hidden>Install App</button>
 
-  <ol class="steps" id="ios" hidden>
-    <li><span>Tap the Share button <svg class="gl" viewBox="0 0 24 24" fill="none" stroke="#5fb87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> in Safari.</span></li>
-    <li><span>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</span></li>
-    <li><span>Open <b>G3M</b> from your Home Screen.</span></li>
-  </ol>
+  <div id="iosBox" hidden>
+    <button type="button" class="btn" id="prof">Install G3M</button>
+    <ol class="steps" id="profSteps" hidden>
+      <li><span>Tap <b>Allow</b>, then <b>Close</b>.</span></li>
+      <li><span>Open <b>Settings</b> and tap <b>Profile Downloaded</b> at the top.</span></li>
+      <li><span>Tap <b>Install</b>, enter your passcode, tap <b>Install</b> again, then <b>Done</b>.</span></li>
+      <li><span>Open <b>G3M</b> from your Home Screen. Remove any older G3M icon.</span></li>
+    </ol>
+    <p class="note" id="profAgain" hidden>No Allow message? <a href="G3M.mobileconfig" style="color:var(--green)">Tap here</a>.</p>
+    <button type="button" class="btn2" id="manualBtn">Or Add It From Safari's Share Menu</button>
+    <ol class="steps" id="ios" hidden>
+      <li><span>Tap the Share button <svg class="gl" viewBox="0 0 24 24" fill="none" stroke="#5fb87a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>. If you can't see it, tap Safari's <b>&#8943;</b> or <b>&#8801;</b> button first.</span></li>
+      <li><span>Tap <b>Add to Home Screen</b>, keep <b>Open as Web App</b> on, then tap <b>Add</b>.</span></li>
+      <li><span>Open <b>G3M</b> from your Home Screen.</span></li>
+    </ol>
+  </div>
   <p class="note" id="iosOther" hidden>On iPhone and iPad, open this page in <b>Safari</b> to install it.</p>
 
   <ol class="steps" id="android" hidden>
@@ -131,7 +143,17 @@ html.launch,html.launch body{height:100%;overflow:hidden}
   var isSafari = isIOS && !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua);
   var isAndroid = /Android/.test(ua);
   var prompt = null;
-  if (isIOS) { if (isSafari) $("ios").hidden = false; else $("iosOther").hidden = false; }
+  if (isIOS) {
+    $("open").hidden = true;   /* adding G3M from Google's address gives a plain "G" icon and the browser bar */
+    if (isSafari) $("iosBox").hidden = false; else $("iosOther").hidden = false;
+    $("manualBtn").onclick = function(){ $("manualBtn").hidden = true; $("ios").hidden = false; };
+    $("prof").onclick = function(){
+      $("profSteps").hidden = false; $("profAgain").hidden = false;
+      fetch("G3M.mobileconfig", {cache: "no-store"}).then(function(r){ return r.arrayBuffer(); }).then(function(b){
+        location.href = URL.createObjectURL(new Blob([b], {type: "application/x-apple-aspen-config"}));
+      }).catch(function(){ location.href = "G3M.mobileconfig"; });
+    };
+  }
   else if (isAndroid) { $("android").hidden = false; $("apk").hidden = false; }
   else $("desktop").hidden = false;
   window.addEventListener("beforeinstallprompt", function(e){
