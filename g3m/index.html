@@ -49,8 +49,8 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 [hidden]{display:none!important}
 html.launch,html.launch body{height:100%;overflow:hidden}
-#app{position:fixed;inset:0;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0}
-#probe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#app{position:fixed;inset:0;background:var(--bg)}
+#probe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #cc{position:fixed;inset:0;z-index:20;background:#070b09;display:flex;flex-direction:column}
 #cc .ccbar{flex:none;display:flex;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
 #cc .ccbar button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--green);font:inherit;font-size:14px;font-weight:600}
@@ -122,7 +122,8 @@ html.launch,html.launch body{height:100%;overflow:hidden}
   /* launched from the Home Screen: G3M loads inside this page, so the app never leaves this address
      and iPhone, iPad and Duo show no browser frame. Sign in is G3M's email code, kept on the device. */
   if (document.documentElement.className === "launch") {
-    var app = null, loaded = false;
+    var app = null, loaded = false, ready = false, tried = false;
+    var BUILD = "20270101b";
     /* Keeps the G3M sign in for this Home Screen app (28 Dec 2026): G3M (zsess.gs) stores a copy here and gets it back on the next open.
        Only G3M's own Google frame is answered; nothing is put in a link. */
     window.addEventListener("message", function(ev){
@@ -138,7 +139,7 @@ html.launch,html.launch body{height:100%;overflow:hidden}
     /* 1 Jan 2027: G3M fills the screen edge to edge; the clock-side space (the Duo's right strip) goes to G3M's header only.
        The Command Center button opens the Command Center app screen inside this app (iPhone lets no Home Screen app open another). */
     var probe = document.createElement("div"); probe.id = "probe"; document.body.appendChild(probe);
-    var insets = function(){ var cs = getComputedStyle(probe); return {g3mApp: "insets", r: parseFloat(cs.paddingRight) || 0, l: parseFloat(cs.paddingLeft) || 0}; };
+    var insets = function(){ var cs = getComputedStyle(probe); var v = function(x){ return parseFloat(x) || 0; }; return {g3mApp: "insets", t: v(cs.paddingTop), r: v(cs.paddingRight), b: v(cs.paddingBottom), l: v(cs.paddingLeft)}; };
     var fromG3M = function(ev){ if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin) || !ev.source) return false;
       try { var w = ev.source; for (var i = 0; i < 4 && w; i++) { if (app && app.firstChild && w === app.firstChild.contentWindow) return true; w = w.parent === w ? null : w.parent; } } catch(e) {} return false; };
     var g3mWin = null, g3mOrigin = "";
@@ -160,6 +161,7 @@ html.launch,html.launch body{height:100%;overflow:hidden}
     window.addEventListener("message", function(ev){
       var d = ev.data; if (!d || typeof d !== "object" || !d.g3mApp || !fromG3M(ev)) return;
       if (d.g3mApp === "hello") { g3mWin = ev.source; g3mOrigin = ev.origin; sendInsets(); }
+      else if (d.g3mApp === "ready") { ready = true; var sl = app && app.querySelector(".slow"); if (sl) sl.parentNode.removeChild(sl); }
       else if (d.g3mApp === "cc") openCC();
     });
     var go = function(){
@@ -171,18 +173,34 @@ html.launch,html.launch body{height:100%;overflow:hidden}
       f.title = "G3M";
       f.allow = "camera *; geolocation *; clipboard-read *; clipboard-write *; fullscreen *; web-share *";
       f.onload = function(){ loaded = true; };
+      ready = false; var mine = app;
       f.src = G3M + "?shell=1";
       app.appendChild(f);
       document.body.appendChild(app);
+      /* 1 Jan 2027: G3M reports when its data shows. A load that hangs is retried once by itself, then offers Try Again. */
       setTimeout(function(){
-        if (loaded || !app) return;
+        if (ready || app !== mine) return;
+        if (!tried) { tried = true; go(); return; }
         var d = document.createElement("div"); d.className = "slow";
-        d.innerHTML = 'G3M not showing? <a href="#" id="again">Try Again</a>';
+        d.innerHTML = 'G3M is taking long to load. <a href="#" id="again">Try Again</a>';
         app.appendChild(d);
         $("again").onclick = function(e){ e.preventDefault(); go(); };
-      }, 20000);
+      }, 35000);
     };
     $("retry").onclick = function(){ $("retry").hidden = true; go(); };
+    /* 1 Jan 2027: iPhone keeps a Home Screen app in memory for days. When it comes back after 10 minutes or more, load the newest
+       app page if it changed, and reload G3M if its data never showed. */
+    var hidAt = 0;
+    var back = function(){
+      if (!hidAt || Date.now() - hidAt < 600000) { hidAt = 0; return; } hidAt = 0;
+      fetch(location.pathname + "?v=" + Date.now(), {cache: "no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
+        var m = /var BUILD = "([^"]+)"/.exec(t || "");
+        if (m && m[1] !== BUILD) { location.reload(); return; }
+        if (!ready) { tried = false; go(); }
+      }).catch(function(){ if (!ready) { tried = false; go(); } });
+    };
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) hidAt = Date.now(); else back(); });
+    window.addEventListener("pageshow", function(e){ if (e.persisted) { hidAt = hidAt || 1; back(); } });
     window.addEventListener("online", function(){ if (!app) go(); });
     setTimeout(go, 150);
     return;
