@@ -49,7 +49,12 @@ html.launch .card>.icon,html.launch .card>h1,html.launch .card>.splash{display:b
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 [hidden]{display:none!important}
 html.launch,html.launch body{height:100%;overflow:hidden}
-#app{position:fixed;inset:0;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{position:fixed;inset:0;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0}
+#probe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#cc{position:fixed;inset:0;z-index:20;background:#070b09;display:flex;flex-direction:column}
+#cc .ccbar{flex:none;display:flex;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+#cc .ccbar button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--green);font:inherit;font-size:14px;font-weight:600}
+#cc iframe{flex:1;width:100%;border:0;background:#070b09}
 #app iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 #app .slow{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:14px}
 #app .slow a{color:var(--green);font-weight:600}
@@ -129,6 +134,33 @@ html.launch,html.launch body{height:100%;overflow:hidden}
         else if (d.g3mSess === "code") { var e = String(d.e || ""); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length < 200) localStorage.setItem("g3m-code", JSON.stringify({e: e, at: Math.min(Date.now(), Number(d.at) || Date.now())})); else localStorage.removeItem("g3m-code"); }
         else if (d.g3mSess === "set") { var t = String(d.t || ""); if (/^[A-Fa-f0-9]{32,}$/.test(t)) localStorage.setItem("g3m-sess", t); else if (!t) localStorage.removeItem("g3m-sess"); }
       } catch(e) {}
+    });
+    /* 1 Jan 2027: G3M fills the screen edge to edge; the clock-side space (the Duo's right strip) goes to G3M's header only.
+       The Command Center button opens the Command Center app screen inside this app (iPhone lets no Home Screen app open another). */
+    var probe = document.createElement("div"); probe.id = "probe"; document.body.appendChild(probe);
+    var insets = function(){ var cs = getComputedStyle(probe); return {g3mApp: "insets", r: parseFloat(cs.paddingRight) || 0, l: parseFloat(cs.paddingLeft) || 0}; };
+    var fromG3M = function(ev){ if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin) || !ev.source) return false;
+      try { var w = ev.source; for (var i = 0; i < 4 && w; i++) { if (app && app.firstChild && w === app.firstChild.contentWindow) return true; w = w.parent === w ? null : w.parent; } } catch(e) {} return false; };
+    var g3mWin = null, g3mOrigin = "";
+    var sendInsets = function(){ if (g3mWin) try { g3mWin.postMessage(insets(), g3mOrigin); } catch(e) {} };
+    window.addEventListener("resize", function(){ setTimeout(sendInsets, 300); });
+    var cc = null;
+    var openCC = function(){
+      if (!cc) {
+        try { sessionStorage.setItem("cc-tab", "1"); } catch(e) {}
+        cc = document.createElement("div"); cc.id = "cc";
+        cc.innerHTML = '<div class="ccbar"><button type="button">&#8249; G3M</button></div>';
+        var cf = document.createElement("iframe"); cf.title = "Command Center"; cf.src = "../app/";
+        cf.allow = "clipboard-write *; fullscreen *; web-share *";
+        cc.appendChild(cf); document.body.appendChild(cc);
+        cc.querySelector("button").onclick = function(){ cc.hidden = true; };
+      }
+      cc.hidden = false;
+    };
+    window.addEventListener("message", function(ev){
+      var d = ev.data; if (!d || typeof d !== "object" || !d.g3mApp || !fromG3M(ev)) return;
+      if (d.g3mApp === "hello") { g3mWin = ev.source; g3mOrigin = ev.origin; sendInsets(); }
+      else if (d.g3mApp === "cc") openCC();
     });
     var go = function(){
       if (navigator.onLine === false) { $("launchMsg").textContent = "No Connection. Connect And Try Again."; $("retry").hidden = false; return; }
