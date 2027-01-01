@@ -117,7 +117,7 @@ html,body{height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none}
   /* 2026-12-28 updates come through the icon: when the app comes back to the front after 30 min or more,
      it checks whether this page has a newer version and reloads if so; after 12 h away it always reloads,
      so the board is fresh too. The sign in is kept, so a reload needs nothing from the person. */
-  var BUILD = "app-2026-12-30a", hiddenAt = 0;
+  var BUILD = "app-2026-12-31a", hiddenAt = 0;
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) { hiddenAt = Date.now(); return; }
     var away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
@@ -177,7 +177,7 @@ html,body{height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none}
       .then(function(d){
         if (!d || d.wait) { if (d && d.step === "pick") step("Step 3: tap " + pd.n + " on Google's page"); return; }
         stopPoll(); try { localStorage.removeItem(BPEND); } catch (e) {} $("gsiNum").hidden = true;
-        if (d.t) { try { localStorage.setItem(KEY, d.t); } catch (e) {} step("Signed in"); gsiSay(""); sentT = false; giveBoard(d.t); if (!boardWin) location.reload(); return; }
+        if (d.t) { try { localStorage.setItem(KEY, d.t); localStorage.setItem(KEY + "b", d.t); } catch (e) {} step("Signed in"); gsiSay(""); sentT = false; giveBoard(d.t); if (!boardWin) location.reload(); return; }
         var w = { notapproved: (d.email || "That account") + " is not on the Command Center list. Pick the account of the email G3AC invited, or use the email code.",
           number: "The number did not match, so the sign in was stopped. Tap the button to try again.",
           google: "Google did not sign you in. Tap the button to try again, or use the email code.",
@@ -229,15 +229,17 @@ html,body{height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none}
     setTimeout(function(){ onCred(q.id_token); }, 0);
   })();
   $("gsiCode").onclick = function(ev){ ev.preventDefault(); gsiCodeMode = true; $("gsi").hidden = true; };
-  var KEY = "cc-shell-t", FROM = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  var spareTried = false, KEY = "cc-shell-t", FROM = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   window.addEventListener("message", function(ev){
     var m = ev.data;
     if (!FROM.test(ev.origin) || !m || typeof m !== "object" || m.cc == null) return;
     if (m.cc === "ready") done();
     else if (m.cc === "lock") { boardWin = ev.source; boardOrigin = ev.origin; var ht = ""; try { ht = localStorage.getItem(KEY) || ""; } catch (e) {} if (ht && !sentT) giveBoard(ht); else if ($("gsiMsg").textContent !== "Signing you in") showGsi($("gsiMsg").textContent, $("gsiMsg").style.color === "rgb(229, 132, 122)"); }
     else if (m.cc === "in") $("gsi").hidden = true;
-    else if (m.cc === "t") { try { m.t ? localStorage.setItem(KEY, String(m.t)) : localStorage.removeItem(KEY); } catch (e) {} }
-    else if (m.cc === "need-t") { var t = ""; try { t = localStorage.getItem(KEY) || ""; } catch (e) {} if (ev.source) ev.source.postMessage({cc: "t", t: t}, ev.origin); }
+    /* 2026-12-31: a board hiccup (slow load, lost connection) must not sign the person out. When the board drops the
+       sign in, the app keeps a spare copy and offers it once on the next load; only a real refusal then clears it. */
+    else if (m.cc === "t") { try { if (m.t) { localStorage.setItem(KEY, String(m.t)); localStorage.setItem(KEY + "b", String(m.t)); } else { if (spareTried) localStorage.removeItem(KEY + "b"); localStorage.removeItem(KEY); } } catch (e) {} }
+    else if (m.cc === "need-t") { var t = ""; try { t = localStorage.getItem(KEY) || ""; if (!t && !spareTried) { t = localStorage.getItem(KEY + "b") || ""; spareTried = !!t; } } catch (e) {} if (ev.source) ev.source.postMessage({cc: "t", t: t}, ev.origin); }
   });
   f.onload = function(){
     loads++;
